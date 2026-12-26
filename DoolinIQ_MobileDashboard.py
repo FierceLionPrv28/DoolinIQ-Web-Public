@@ -793,7 +793,13 @@ with home:
        "DoolinIQ Core: $0.99 monthly or $9.99 annually. "
         "Secure Stripe Checkout integration is in development."
     )
+    col_monthly, col_annual = st.columns(2)
 
+    with col_monthly:
+        st.button("Subscribe Monthly - $0.99", key="core_monthly", disabled=True)
+
+    with col_annual:
+        st.button("Subscribe Annually - $9.99", key="core_annual", disabled=True)
     st.caption(
         "Coming later: DoolinIQ Plus 100 at $2.99/month "
         "| DoolinEdge 500 at $3.99/month."
