@@ -1,0 +1,81 @@
+{
+  "product": "DoolinIQ Free",
+  "dataVersion": "1.0",
+  "generatedAtUtc": "2026-12-26T05:54:00.140465+00:00",
+  "historicalResultsAsOf": "2026-12-25T19:30:55.990686+00:00",
+  "researchUpdatedAt": null,
+  "recordCount": 5,
+  "records": [
+    {
+      "ticker": "SOUN",
+      "companyName": "SoundHound AI",
+      "primaryTheme": "Artificial Intelligence",
+      "whyResearch": "Conversational AI and voice technology for businesses.",
+      "riskSummary": "Competition, financial performance, and valuation risk.",
+      "watchNext": "Revenue growth, customer adoption, and profitability.",
+      "completedCycles": 6,
+      "wins": 6,
+      "losses": 0,
+      "winRate": 1.0,
+      "averageHoldingDays": 2.5,
+      "netRealizedProfitLoss": 3.62
+    },
+    {
+      "ticker": "F",
+      "companyName": "Ford Motor Company",
+      "primaryTheme": "Electric Vehicles",
+      "whyResearch": "Established automotive operations alongside hybrid and electric vehicle development.",
+      "riskSummary": "Manufacturing costs, vehicle demand, and EV profitability.",
+      "watchNext": "Vehicle sales, margins, and cash flow.",
+      "completedCycles": 4,
+      "wins": 4,
+      "losses": 0,
+      "winRate": 1.0,
+      "averageHoldingDays": 6.0,
+      "netRealizedProfitLoss": 4.76
+    },
+    {
+      "ticker": "NG",
+      "companyName": "NOVAGOLD",
+      "primaryTheme": "Precious Metals",
+      "whyResearch": "Gold-resource development and precious-metals exposure.",
+      "riskSummary": "Project financing, development delays, and gold-price changes.",
+      "watchNext": "Project milestones, financing, and gold-market conditions.",
+      "completedCycles": 4,
+      "wins": 4,
+      "losses": 0,
+      "winRate": 1.0,
+      "averageHoldingDays": 2.75,
+      "netRealizedProfitLoss": 4.4
+    },
+    {
+      "ticker": "ESRT",
+      "companyName": "Empire State Realty Trust",
+      "primaryTheme": "Home Improvement",
+      "whyResearch": "Commercial real estate and rental-property operations.",
+      "riskSummary": "Leasing demand, interest rates, occupancy, and refinancing.",
+      "watchNext": "Occupancy, rental income, and debt costs.",
+      "completedCycles": 4,
+      "wins": 4,
+      "losses": 0,
+      "winRate": 1.0,
+      "averageHoldingDays": 3.0,
+      "netRealizedProfitLoss": 3.0
+    },
+    {
+      "ticker": "EVCM",
+      "companyName": "EverCommerce",
+      "primaryTheme": "Software as a Service",
+      "whyResearch": "Business-management software for service-oriented companies.",
+      "riskSummary": "Customer retention, competition, debt, and profitability.",
+      "watchNext": "Recurring revenue, margins, and cash flow.",
+      "completedCycles": 4,
+      "wins": 4,
+      "losses": 0,
+      "winRate": 1.0,
+      "averageHoldingDays": 2.5,
+      "netRealizedProfitLoss": 2.41
+    }
+  ],
+  "disclaimer": "Educational historical research only. Past performance does not predict future results. Not personalized investment advice. Investing involves risk, including loss of principal. DYOR."
+}
