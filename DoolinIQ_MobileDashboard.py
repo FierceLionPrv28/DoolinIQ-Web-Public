@@ -8,6 +8,7 @@ from pathlib import Path
 import streamlit as st
 import stripe
 import os
+stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
 # ============================================================
 # DOOLINIQ FREE - MOBILE PROTOTYPE V1.6
 # Five permanent selections.
