@@ -9,6 +9,18 @@ import streamlit as st
 import stripe
 import os
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
+def create_checkout(price_id):
+    if not stripe.api_key:
+        st.error("Stripe sandbox credentials are not configured.")
+        return None
+
+    session = stripe.checkout.Session.create(
+        mode="subscription",
+        line_items=[{"price": price_id, "quantity": 1}],
+        success_url="https://dooliniq-free.streamlit.app/?checkout=success",
+        cancel_url="https://dooliniq-free.streamlit.app/?checkout=cancel",
+    )
+    return session.url
 # ============================================================
 # DOOLINIQ FREE - MOBILE PROTOTYPE V1.6
 # Five permanent selections.
