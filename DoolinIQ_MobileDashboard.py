@@ -7,7 +7,7 @@ from pathlib import Path
 
 import streamlit as st
 import stripe
-
+import os
 # ============================================================
 # DOOLINIQ FREE - MOBILE PROTOTYPE V1.6
 # Five permanent selections.
