@@ -1029,6 +1029,6 @@ st.caption(
 )
 
 st.caption(
-    "Not approved for public deployment. Privacy, market-data "
+    "DoolinIQ Free is publicly available for educational research. Historical information only; not live market data or personalized investment advice. Privacy, market-data "
     "licensing, security, and legal clearance are required."
 )
