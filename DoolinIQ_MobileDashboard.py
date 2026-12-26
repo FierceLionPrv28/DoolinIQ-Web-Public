@@ -798,10 +798,22 @@ with home:
     col_monthly, col_annual = st.columns(2)
 
     with col_monthly:
-        st.button("Subscribe Monthly - $0.99", key="core_monthly", disabled=True)
+                if st.button("Subscribe Monthly - $0.99", key="core_monthly"):
+            try:
+                checkout_url = create_checkout(CORE_MONTHLY_PRICE_ID)
+                if checkout_url:
+                    st.link_button("Continue to secure Stripe Checkout", checkout_url)
+            except stripe.error.StripeError:
+                st.error("Unable to start checkout. Please try again.")
 
     with col_annual:
-        st.button("Subscribe Annually - $9.99", key="core_annual", disabled=True)
+        if st.button("Subscribe Annually - $9.99", key="core_annual"):
+            try:
+                checkout_url = create_checkout(CORE_ANNUAL_PRICE_ID)
+                if checkout_url:
+                    st.link_button("Continue to secure Stripe Checkout", checkout_url)
+            except stripe.error.StripeError:
+                st.error("Unable to start checkout. Please try again.")
     st.caption(
         "Coming later: DoolinIQ Plus 100 at $2.99/month "
         "| DoolinEdge 500 at $3.99/month."
