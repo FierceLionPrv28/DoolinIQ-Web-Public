@@ -9,6 +9,8 @@ import streamlit as st
 import stripe
 import os
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
+CORE_MONTHLY_PRICE_ID = "price_1Uqw8SFHAtbDFK1GtRUsBzek"
+CORE_ANNUAL_PRICE_ID = "price_1UqwIRFHAtbDFK1GJhMOag3x"
 def create_checkout(price_id):
     if not stripe.api_key:
         st.error("Stripe sandbox credentials are not configured.")
