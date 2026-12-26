@@ -777,8 +777,9 @@ with home:
         unsafe_allow_html=True,
     )
 
-    st.caption(
-        "Subscription purchasing is not active in this prototype."
+     st.info(
+       "DoolinIQ Core: $0.99 monthly or $9.99 annually. "
+        "Secure Stripe Checkout integration is in development."
     )
 
     st.caption(
