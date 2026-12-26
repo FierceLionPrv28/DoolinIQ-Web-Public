@@ -769,7 +769,7 @@ with home:
                 25 research stocks, including your five free picks.
             </div>
             <div class="upgrade-accent">
-                $0.99 / MONTH
+                $0.99 / MONTH | $9.99 / YEAR
             </div>
         </div>
         """,
