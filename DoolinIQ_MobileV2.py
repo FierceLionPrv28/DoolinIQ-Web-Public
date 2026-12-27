@@ -8,16 +8,18 @@ from pathlib import Path
 import streamlit as st
 import os
 import stripe
+from datetime import datetime, timezone
+
 CORE_MONTHLY_PRICE_ID = "price_1Uqw8SFHAtbDFK1GtRUsBzek"
 CORE_ANNUAL_PRICE_ID = "price_1UqwIRFHAtbDFK1GJhMOag3x"
-stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "")
-def create_checkout(price_id):
-    if not stripe.api_key.startswith("sk_test_"):
-        return None
 
+def create_checkout(price_id):
+    key = os.getenv("STRIPE_SECRET_KEY", "")
+    if not key.startswith("sk_test_"):
+        return None
     if price_id not in (CORE_MONTHLY_PRICE_ID, CORE_ANNUAL_PRICE_ID):
         return None
-
+    stripe.api_key = key
     session = stripe.checkout.Session.create(
         mode="subscription",
         line_items=[{"price": price_id, "quantity": 1}],
@@ -25,8 +27,9 @@ def create_checkout(price_id):
         cancel_url="http://localhost:8507/?checkout=cancel",
     )
     return session.url
+
 # DoolinIQ second-launch presentation prototype.
-# Public educational data only. No payments or brokerage connections.
+# Public educational data and sandbox Checkout only. No paid access or brokerage connections.
 TICKERS = ("SOUN", "F", "NG", "ESRT", "EVCM")
 DATA_FILE = Path(__file__).resolve().parent / "PublicData" / "DoolinIQ_Free_Public.json"
 
@@ -119,18 +122,40 @@ st.set_page_config(page_title="DoolinIQ Free | Mobile Experience", page_icon="�
 
 st.markdown("""
 <style>
-.block-container {max-width:690px; padding-top:1rem; padding-bottom:2rem}
-.hero {background:linear-gradient(135deg,#102B4B,#145B82);color:#fff;border-radius:22px;padding:22px;margin:10px 0}
-.hero .ticker {font-size:clamp(42px,10vw,66px);font-weight:900;line-height:1.05}
-.hero .company {font-size:20px;font-weight:700;margin-top:7px}
-.hero .theme {color:#C4ECF7;font-size:14px;margin-top:4px}
-.hero .score {font-size:48px;font-weight:900;margin-top:12px}
-.hero .explain {font-size:13px;color:#E5F4F9}
-.trust {border:2px solid #4B8DA8;border-radius:12px;padding:12px;font-weight:750;margin:12px 0}
-.pulse {font-size:13px;color:#8492A6;padding:4px 2px}
+.block-container {max-width:780px;padding-top:1rem;padding-bottom:2rem}
+.dq-header,.dq-company,.dq-pulse {background:linear-gradient(135deg,#102B4B,#164A70);color:#fff;border-radius:18px;padding:18px;margin:10px 0}
+.dq-header-grid {display:grid;grid-template-columns:1.4fr 1.2fr 1fr;gap:15px;align-items:center}
+.dq-brand {font-size:29px;font-weight:900;color:#fff}
+.dq-tagline {font-size:17px;font-weight:800;color:#fff}
+.dq-small {font-size:13px;color:#D2E7F1;line-height:1.5}
+.dq-free {display:inline-block;background:#38D6AB;color:#102B4B;padding:5px 12px;border-radius:20px;font-weight:800;font-size:12px;margin-top:7px}
+.dq-stock {font-size:30px;font-weight:900;color:#fff}
+.dq-company-grid {display:grid;grid-template-columns:1fr 2fr;gap:20px;align-items:center}
+.dq-ticker {font-size:55px;font-weight:900;color:#7EE5D1}
+.dq-name {font-size:24px;font-weight:800;color:#fff}
+.dq-metrics {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.dq-metric {background:#1A3A5C;border-top:4px solid #38D6AB;border-radius:15px;padding:16px;color:#fff}
+.dq-number {font-size:42px;font-weight:900;color:#fff}
+.dq-label {font-size:14px;color:#8BE7D2;font-weight:800}
+.dq-trust {color:#B6C7D2;font-size:13px;line-height:1.5;margin:10px 0}
+.dq-pulse {background:#142E48}
+.dq-pulse-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.dq-pulse-stat {background:#1A3A5C;border-radius:10px;text-align:center;padding:12px 4px}
+.dq-pulse-num {font-size:28px;font-weight:850;color:#fff}
+.dq-pulse-label {font-size:12px;color:#BDE4DF}
+.dq-pulse-foot {border-top:1px solid #5A8B9D;margin-top:14px;padding-top:12px;color:#DDEBF1;font-size:13px}
+.dq-core {background:linear-gradient(135deg,#102A40,#172447);color:#F0F6FB;border:1px solid #367A91;border-radius:20px;padding:22px;margin-top:18px}
+.dq-core-title {color:#fff;font-size:25px;font-weight:850}
+.dq-core-kicker {color:#7EE5D1;font-size:12px;font-weight:800;letter-spacing:1px}
+.dq-core-copy {color:#D9E8F3;font-size:16px;line-height:1.65}
+.dq-trust-box {border:2px solid #4B8DA8;border-radius:12px;padding:12px;font-weight:750;margin:12px 0}
+div[role="radiogroup"] {background:#102B4B;border-radius:14px;padding:10px;gap:6px}
+div[role="radiogroup"] label {color:#FFFFFF!important;background:#1A3A5C;border-radius:9px;padding:6px 9px}
+div[role="radiogroup"] label p {color:#FFFFFF!important;font-weight:650}
+div[role="radiogroup"] label:has(input:checked) {background:#147D78;border:1px solid #38D6AB}
 .segment {display:inline-block;background:#159A79;border-radius:5px;height:23px;flex:1}
 .segment-loss {background:#C2CBD5}
-@media(max-width:480px){.block-container{padding-left:.75rem;padding-right:.75rem}.hero{padding:18px}}
+@media(max-width:480px){.block-container{padding-left:.7rem;padding-right:.7rem}.dq-header-grid{grid-template-columns:1.15fr 1fr;gap:9px}.dq-header-grid>div:last-child{grid-column:1/-1}.dq-brand{font-size:25px}.dq-company-grid{grid-template-columns:1fr 1.6fr;gap:10px}.dq-ticker{font-size:43px}.dq-name{font-size:20px}.dq-number{font-size:34px}.dq-metric{padding:11px}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -157,33 +182,116 @@ valid_counts = (
 )
 score = f"{wins}/{cycles}" if valid_counts else "N/A"
 
+# Header and stock identity: approved Launch 2 presentation.
 st.markdown('<div id="dooliniq-top"></div>', unsafe_allow_html=True)
-st.caption(f"DOOLINIQ · FREE FOREVER · STOCK {idx + 1} OF 5")
-st.markdown(
-    '<div class="hero"><div class="ticker">' + escape(ticker)
-    + '</div><div class="company">' + escape(info["name"])
-    + '</div><div class="theme">' + escape(info["theme"])
-    + '</div><div class="score">' + escape(score)
-    + '</div><div class="explain">Historical wins / completed cycles</div>'
-    + '<div class="explain">Recorded classifications only. Not a forecast.</div></div>',
-    unsafe_allow_html=True,
+header = (
+    '<div class="dq-header"><div class="dq-header-grid">'
+    '<div><div class="dq-brand">DoolinIQ</div><div class="dq-tagline">See what actually worked.</div>'
+    '<div class="dq-small">5 free stocks. Real historical wins. No hype.</div></div>'
+    '<div><div class="dq-tagline">STOCKS</div><div class="dq-small">Discover more. Understand more.</div>'
+    '<span class="dq-free">FREE FOREVER</span></div>'
+    f'<div><div class="dq-small">DON&#39;S STARTER FIVE</div><div class="dq-stock">{idx + 1} of 5</div></div>'
+    '</div></div>'
 )
+st.markdown(header, unsafe_allow_html=True)
+identity = (
+    '<div class="dq-company"><div class="dq-company-grid">'
+    f'<div><div class="dq-ticker">{escape(ticker)}</div><div class="dq-small">{escape(info["theme"])}</div></div>'
+    f'<div><div class="dq-name">{escape(info["name"])}</div><div class="dq-small">{escape(info["definition"])}</div></div>'
+    '</div></div>'
+)
+st.markdown(identity, unsafe_allow_html=True)
+metric_wins = str(wins) if valid_counts else "N/A"
+metric_explanation = f"{wins} wins out of {cycles} completed cycles" if valid_counts else "Historical classification unavailable"
+metrics_html = (
+    '<div class="dq-metrics">'
+    f'<div class="dq-metric"><div class="dq-number">{escape(metric_wins)}</div><div class="dq-label">Historical wins</div><div class="dq-small">Recorded classifications</div></div>'
+    f'<div class="dq-metric"><div class="dq-number">{escape(score)}</div><div class="dq-label">Completed buy/sell cycles</div><div class="dq-small">{escape(metric_explanation)}</div></div>'
+    '</div><div class="dq-trust">From approved historical records only. Not a forecast or guarantee.</div>'
+)
+st.markdown(metrics_html, unsafe_allow_html=True)
 
-# No dynamic observations are shown until a verified, expiring public feed is approved.
-st.markdown('<div class="pulse">Market Pulse · none active</div>', unsafe_allow_html=True)
+# Optional manually approved observations, not a live quote feed.
+# The optional JSON file must be sanitized and never contain brokerage/private data.
+PULSE_FILE = Path(__file__).resolve().parent / "PublicData" / "DoolinIQ_Market_Pulse.json"
+def load_pulse():
+    if not PULSE_FILE.is_file():
+        return {}
+    try:
+        data = json.loads(PULSE_FILE.read_text(encoding="utf-8"))
+        items = data.get("observations", [])
+        if not isinstance(items, list):
+            return {}
+        now = datetime.now(timezone.utc)
+        valid = {}
+        for item in items:
+            if not isinstance(item, dict) or item.get("ticker") not in TICKERS:
+                continue
+            change = number(item.get("changePercent"))
+            source = item.get("source")
+            observed = item.get("observedAtUtc")
+            expires = item.get("expiresAtUtc")
+            if change is None or not all(isinstance(v, str) and v.strip() for v in (source, observed, expires)):
+                continue
+            try:
+                observation_time = datetime.fromisoformat(observed.replace("Z", "+00:00"))
+                expiration_time = datetime.fromisoformat(expires.replace("Z", "+00:00"))
+                if observation_time.tzinfo is None or expiration_time.tzinfo is None:
+                    continue
+                if not observation_time <= now < expiration_time:
+                    continue
+            except ValueError:
+                continue
+            valid[item["ticker"]] = {"change": change, "source": source, "observed": observed, "expires": expires}
+        return valid
+    except (OSError, ValueError):
+        return {}
+
+pulses = load_pulse()
+up = sum(1 for x in pulses.values() if x["change"] > 0)
+down = sum(1 for x in pulses.values() if x["change"] < 0)
+flat = sum(1 for x in pulses.values() if x["change"] == 0)
+if pulses:
+    pulse_body = (
+        '<div class="dq-pulse-grid">'
+        f'<div class="dq-pulse-stat"><div class="dq-pulse-num">{up}</div><div class="dq-pulse-label">Moving up</div></div>'
+        f'<div class="dq-pulse-stat"><div class="dq-pulse-num">{down}</div><div class="dq-pulse-label">Moving down</div></div>'
+        f'<div class="dq-pulse-stat"><div class="dq-pulse-num">{flat}</div><div class="dq-pulse-label">Unchanged</div></div>'
+        '</div>'
+    )
+else:
+    pulse_body = '<div class="dq-small">Market Pulse: Quiet right now. No current observations.</div>'
+stock_pulse = pulses.get(ticker)
+if stock_pulse:
+    change = stock_pulse["change"]
+    movement = "Up" if change > 0 else "Down" if change < 0 else "Unchanged"
+    stock_line = (f'<div class="dq-small">{escape(ticker)}: {movement} {change:+.2f}% | '
+                  f'Observed {escape(stock_pulse["observed"])} | Source: {escape(stock_pulse["source"])} | '
+                  f'Expires {escape(stock_pulse["expires"])}</div>')
+else:
+    stock_line = f'<div class="dq-small">{escape(ticker)}: Quiet right now</div>'
+pulse_html = (
+    '<div class="dq-pulse"><div class="dq-tagline">MARKET PULSE</div>'
+    '<div class="dq-small">What&#39;s moving today? Manually published observations among the Free Five.</div>'
+    + pulse_body + '<div class="dq-pulse-foot"><b>Building toward a 500-stock watchlist</b><div>Free explores 5. Core unlocks 25. Future tiers expand coverage.</div></div>'
+    + stock_line + '</div>'
+)
+st.markdown(pulse_html, unsafe_allow_html=True)
+st.caption("Prices can change quickly. Observations are not live quotes or trading advice.")
+
 previous, progress, next_stock = st.columns([2, 1, 2])
 with previous:
-    st.button("← Previous", on_click=change_stock, args=(-1,), use_container_width=True)
+    st.button("Previous", on_click=change_stock, args=(-1,), use_container_width=True)
 with progress:
-    st.caption(f"{idx + 1} of 5")
+    st.markdown(f"**{idx + 1} of 5**")
 with next_stock:
-    st.button("Next →", on_click=change_stock, args=(1,), use_container_width=True)
+    st.button("Next", on_click=change_stock, args=(1,), use_container_width=True)
 
 st.radio("Explore this stock", ("Overview", "Research", "History", "Risks"), key="section", horizontal=True)
 section = st.session_state.section
 
 if section == "Overview":
-    st.subheader("At a glance")
+    st.subheader(f"{ticker} Overview")
     with st.container(border=True):
         st.markdown("**What does this company do?**")
         st.write(info["definition"])
@@ -211,6 +319,19 @@ elif section == "Research":
         st.markdown("**Research context**")
         st.write(record.get("whyResearch") or "Consult verified company disclosures and market developments.")
         st.caption("Research priorities do not establish that a new development has occurred.")
+
+    # Public preview only; paid reports require server-side authorization.
+    core_preview = (
+        '<div class="dq-core"><div class="dq-core-kicker">DOOLINIQ CORE EXCLUSIVE</div>'
+        '<div class="dq-core-title">Full Research Report</div>'
+        '<p class="dq-core-copy">Company-specific fundamentals, financial context, competition and historical interpretation.</p>'
+        '<div class="dq-core-kicker">INCLUDED IN CORE</div>'
+        '<div class="dq-core-copy">01 - Business fundamentals | 02 - Financial performance | 03 - Competitive position | '
+        '04 - Historical trading analysis | 05 - What matters next</div>'
+        '<p class="dq-core-copy">25 STOCKS - EXTENDED RESEARCH</p></div>'
+    )
+    st.markdown(core_preview, unsafe_allow_html=True)
+    st.caption("Full Research Reports require verified DoolinIQ Core subscriber access.")
 
 elif section == "History":
     st.subheader("Historical record")
@@ -247,67 +368,35 @@ else:
 
 st.divider()
 st.caption("Historical educational research only. No live market prices, personalized investment advice, brokerage access, or trading capability.")
-st.markdown('[↑ Back to top](#dooliniq-top)')
-st.caption("DoolinIQ Free · Second-launch presentation prototype · No subscription purchasing")
-# ============================================================
-# DOOLINIQ CORE - STRIPE SANDBOX SUBSCRIPTIONS
-# ============================================================
+st.markdown('[Back to top](#dooliniq-top)')
+st.caption("DoolinIQ Free · Launch 2 sandbox prototype")
 
+# Stripe sandbox purchase test only. Checkout success does not grant Core access.
 st.divider()
 st.subheader("Upgrade to DoolinIQ Core")
-
-st.write(
-    "Explore 25 research stocks, including the five "
-    "permanent Free Forever selections."
-)
-
+st.write("Explore 25 research stocks, including the five permanent Free Forever selections.")
 monthly_col, annual_col = st.columns(2)
-
 with monthly_col:
     st.metric("Monthly", "$0.99")
-    monthly_clicked = st.button(
-        "Choose Monthly",
-        key="v2_monthly",
-        use_container_width=True,
-    )
-
+    monthly_clicked = st.button("Choose Monthly", key="v2_monthly", use_container_width=True)
 with annual_col:
     st.metric("Annual", "$9.99")
     st.caption("Save approximately 16%")
-    annual_clicked = st.button(
-        "Choose Annual",
-        key="v2_annual",
-        use_container_width=True,
-    )
+    annual_clicked = st.button("Choose Annual", key="v2_annual", use_container_width=True)
 
 if monthly_clicked or annual_clicked:
-    selected_price = (
-        CORE_MONTHLY_PRICE_ID
-        if monthly_clicked
-        else CORE_ANNUAL_PRICE_ID
-    )
-
+    # Clear the prior session link before requesting another price.
+    st.session_state.pop("core_checkout_url", None)
+    selected_price = CORE_MONTHLY_PRICE_ID if monthly_clicked else CORE_ANNUAL_PRICE_ID
     try:
         checkout_url = create_checkout(selected_price)
-
         if checkout_url:
             st.session_state["core_checkout_url"] = checkout_url
         else:
-            st.warning(
-                "Stripe sandbox credentials are not configured."
-            )
-
+            st.warning("Stripe sandbox credentials are not configured.")
     except stripe.error.StripeError:
         st.error("Unable to start Stripe test Checkout.")
 
 if st.session_state.get("core_checkout_url"):
-    st.link_button(
-        "Continue to secure Stripe Checkout",
-        st.session_state["core_checkout_url"],
-        use_container_width=True,
-    )
-
-st.caption(
-    "Sandbox testing only. No live payments or paid "
-    "research access are enabled."
-)
+    st.link_button("Continue to secure Stripe Checkout", st.session_state["core_checkout_url"], use_container_width=True)
+st.caption("Sandbox testing only. No live payments or paid research access are enabled.")
