@@ -1,0 +1,42 @@
+{
+    "updateMethod":  "manual",
+    "schemaVersion":  "1.0",
+    "observations":  [
+                         {
+                             "expiresAtUtc":  "2026-12-27T18:33:42Z",
+                             "observedAtUtc":  "2026-12-27T18:18:42Z",
+                             "ticker":  "SOUN",
+                             "source":  "TEST ONLY - historical TOS screenshot",
+                             "changePercent":  0
+                         },
+                         {
+                             "expiresAtUtc":  "2026-12-27T18:33:42Z",
+                             "observedAtUtc":  "2026-12-27T18:18:42Z",
+                             "ticker":  "F",
+                             "source":  "TEST ONLY - historical TOS screenshot",
+                             "changePercent":  -0.24
+                         },
+                         {
+                             "expiresAtUtc":  "2026-12-27T18:33:42Z",
+                             "observedAtUtc":  "2026-12-27T18:18:42Z",
+                             "ticker":  "NG",
+                             "source":  "TEST ONLY - historical TOS screenshot",
+                             "changePercent":  0.4
+                         },
+                         {
+                             "expiresAtUtc":  "2026-12-27T18:33:42Z",
+                             "observedAtUtc":  "2026-12-27T18:18:42Z",
+                             "ticker":  "ESRT",
+                             "source":  "TEST ONLY - historical TOS screenshot",
+                             "changePercent":  0
+                         },
+                         {
+                             "expiresAtUtc":  "2026-12-27T18:33:42Z",
+                             "observedAtUtc":  "2026-12-27T18:18:42Z",
+                             "ticker":  "EVCM",
+                             "source":  "TEST ONLY - historical TOS screenshot",
+                             "changePercent":  0
+                         }
+                     ],
+    "coverage":  "Free Five"
+}

@@ -2,98 +2,87 @@ from __future__ import annotations
 
 import json
 import math
+import os
+from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
 import streamlit as st
-import os
 import stripe
-from datetime import datetime, timezone
 
+# DoolinIQ Launch 2. Public educational snapshot; Stripe TEST mode only.
+# Does not connect to a brokerage or grant paid access.
 CORE_MONTHLY_PRICE_ID = "price_1Uqw8SFHAtbDFK1GtRUsBzek"
 CORE_ANNUAL_PRICE_ID = "price_1UqwIRFHAtbDFK1GJhMOag3x"
-
-def create_checkout(price_id):
-    key = os.getenv("STRIPE_SECRET_KEY", "")
-    if not key.startswith("sk_test_"):
-        return None
-    if price_id not in (CORE_MONTHLY_PRICE_ID, CORE_ANNUAL_PRICE_ID):
-        return None
-    stripe.api_key = key
-    session = stripe.checkout.Session.create(
-        mode="subscription",
-        line_items=[{"price": price_id, "quantity": 1}],
-        success_url="http://localhost:8507/?checkout=success",
-        cancel_url="http://localhost:8507/?checkout=cancel",
-    )
-    return session.url
-
-# DoolinIQ second-launch presentation prototype.
-# Public educational data and sandbox Checkout only. No paid access or brokerage connections.
 TICKERS = ("SOUN", "F", "NG", "ESRT", "EVCM")
-DATA_FILE = Path(__file__).resolve().parent / "PublicData" / "DoolinIQ_Free_Public.json"
+ROOT = Path(__file__).resolve().parent
+DATA_FILE = ROOT / "PublicData" / "DoolinIQ_Free_Public.json"
+PULSE_FILE = ROOT / "PublicData" / "DoolinIQ_Market_Pulse.json"
 
 COMPANIES = {
     "SOUN": {
         "name": "SoundHound AI", "theme": "Artificial Intelligence · Voice AI",
-        "definition": "Conversational AI and voice technology for businesses.",
+        "definition": "Voice AI that helps businesses answer questions, serve customers and automate tasks.",
         "rationale": "Voice AI company with a recorded history of completed trading cycles.",
-        "watch": [("Customer adoption", "More businesses using voice technology"), ("Revenue growth", "Adoption translating into reported sales and margins"), ("Profitability", "Progress from growth toward actual earnings")],
-        "research": "SoundHound develops conversational AI and voice technology for business applications.",
-        "risks": [("Competition", "Other AI firms can win customers."), ("Operating losses", "Growth may not reach profitability."), ("Big-customer risk", "Too much revenue may depend on a few relationships."), ("Valuation swings", "Market expectations can change fast.")],
-        "lesson": "Recorded winning cycles do not tell us what the next cycle will do.",
+        "watch": [("Adoption", "Enterprise adoption of voice and AI-agent products"), ("Growth", "Revenue growth and improving operating economics"), ("Profitability", "Progress toward sustainable earnings and cash flow")],
+        "research": "SoundHound develops conversational AI products for businesses, including customer-service and voice interfaces. Watch whether deployments turn into durable revenue, whether customer concentration changes, and whether operating costs grow more slowly than sales. Its competitive position and profitability remain important uncertainties.",
+        "risks": [("Competition", "Other AI providers compete for customers."), ("Operating losses", "Growth may not translate into profits."), ("Customer concentration", "Large relationships can affect revenue."), ("Valuation", "Market expectations can shift quickly.")],
+        "lesson": "Recorded winning cycles do not predict the next cycle.",
     },
     "F": {
-        "name": "Ford Motor Company", "theme": "Automotive · Electric Vehicles",
-        "definition": "Vehicle manufacturing with hybrid and electric vehicle development.",
+        "name": "Ford Motor Company", "theme": "Automotive · Hybrids · EVs",
+        "definition": "Builds trucks, SUVs and commercial vehicles while developing hybrids and EVs.",
         "rationale": "An established automaker with recorded historical trading cycles.",
-        "watch": [("Vehicle demand", "Deliveries and buyer interest"), ("Hybrid and EV performance", "Sales translating into stronger economics"), ("Cash flow", "Sustainable automotive profitability")],
-        "research": "Ford combines established automotive businesses with hybrid and electric vehicle development.",
-        "risks": [("Slower vehicle sales", "Demand may weaken."), ("Manufacturing costs", "Production expenses can pressure margins."), ("EV profitability", "Electric vehicle investments may take time to pay off."), ("Pricing pressure", "Competition can reduce selling prices.")],
-        "lesson": "Historical trading results should be considered separately from automotive business performance.",
+        "watch": [("Ford Pro", "Truck and commercial-vehicle strength"), ("EV economics", "Progress on vehicle costs and profitability"), ("Cash flow", "Free cash flow, debt and dividend sustainability")],
+        "research": "Ford's trucks and commercial-vehicle operations are important parts of its business. Evaluate demand, pricing, warranty and manufacturing costs, and the balance between established vehicles, hybrids and EV investment. Review cash flow and financing obligations rather than relying on vehicle sales alone.",
+        "risks": [("Demand", "Vehicle sales may slow."), ("Costs", "Manufacturing and warranty expenses can pressure margins."), ("EV investment", "Returns may take time."), ("Pricing", "Competition can reduce selling prices.")],
+        "lesson": "Trading outcomes and automotive operating performance are different measures.",
     },
     "NG": {
         "name": "NOVAGOLD", "theme": "Precious Metals · Gold Development",
-        "definition": "Gold-resource development with project and financing milestones.",
-        "rationale": "A gold-development company with recorded historical trading cycles.",
-        "watch": [("Project progress", "Development milestones advancing"), ("Financing", "Funding to support the project"), ("Gold market", "Commodity conditions affecting project economics")],
-        "research": "NOVAGOLD provides exposure to gold-resource development and project execution milestones.",
-        "risks": [("Project delays", "Development schedules can slip."), ("Funding needs", "Projects may require additional financing."), ("Gold-price swings", "Commodity prices affect economics."), ("Development uncertainty", "Project execution is not guaranteed.")],
-        "lesson": "Recorded cycles should be viewed alongside gold prices and project-development uncertainty.",
+        "definition": "A gold-development company whose outlook depends on project milestones and financing.",
+        "rationale": "Gold-development exposure with recorded historical trading cycles.",
+        "watch": [("Project progress", "Development and permitting milestones"), ("Financing", "Capital required to advance projects"), ("Gold economics", "Gold prices and estimated development costs")],
+        "research": "NOVAGOLD's investment case depends heavily on project execution, financing and long-term gold economics. Development-stage projects can require substantial capital before producing revenue. Track verified project milestones and updated cost assumptions rather than treating changes in gold prices as the only driver.",
+        "risks": [("Delays", "Development schedules can change."), ("Funding", "Additional financing may be necessary."), ("Gold prices", "Commodity prices affect economics."), ("Execution", "Project completion is not assured.")],
+        "lesson": "Consider historical trading cycles alongside development and commodity uncertainty.",
     },
     "ESRT": {
-        "name": "Empire State Realty Trust", "theme": "Commercial Real Estate",
-        "definition": "A real estate investment trust with commercial rental properties.",
+        "name": "Empire State Realty Trust", "theme": "Commercial Real Estate · REIT",
+        "definition": "Owns and operates real estate, with performance influenced by leasing and financing.",
         "rationale": "Commercial real estate exposure with recorded historical trading cycles.",
-        "watch": [("Occupancy", "More space leased"), ("Rental income", "Property demand supporting revenue"), ("Debt costs", "Refinancing and interest expenses")],
-        "research": "Empire State Realty Trust owns commercial properties and receives rental income.",
-        "risks": [("Empty office space", "Vacancies can reduce rental income."), ("Higher borrowing costs", "Interest expenses may rise."), ("Weaker rental demand", "Leasing activity may slow."), ("Refinancing pressure", "Debt maturities create uncertainty.")],
-        "lesson": "Trading outcomes do not directly measure the performance of the underlying properties.",
+        "watch": [("Occupancy", "Leasing activity and occupied space"), ("Rental income", "Rent collections and property operating performance"), ("Debt costs", "Interest expense and refinancing terms")],
+        "research": "For a real estate investment trust, monitor occupancy, rent trends, operating expenses, capital spending and debt maturities. Property values and financing costs can change even when rental revenue looks stable. Historical stock trades do not directly measure property performance.",
+        "risks": [("Vacancies", "Empty space reduces income."), ("Rates", "Borrowing costs can rise."), ("Leasing", "Tenant demand may weaken."), ("Refinancing", "Debt maturities create uncertainty.")],
+        "lesson": "Historical stock returns are not the same as underlying property results.",
     },
     "EVCM": {
-        "name": "EverCommerce", "theme": "Software as a Service",
-        "definition": "Business-management software for service-oriented companies.",
-        "rationale": "A software business with recorded historical trading cycles.",
-        "watch": [("Recurring revenue", "Subscription business stability"), ("Customer retention", "Businesses continuing to use the software"), ("Cash flow", "Revenue translating into operating strength")],
-        "research": "EverCommerce provides software and business-management solutions for service companies.",
-        "risks": [("Customer losses", "Customers may leave or reduce spending."), ("Strong competitors", "Other software vendors can win accounts."), ("Debt pressure", "Financing obligations may constrain operations."), ("Profitability challenges", "Revenue growth may not become earnings.")],
-        "lesson": "Historical trading outcomes do not establish future company financial performance.",
+        "name": "EverCommerce", "theme": "Software · Service Businesses",
+        "definition": "Provides software and business tools to service-oriented companies.",
+        "rationale": "A software company with recorded historical trading cycles.",
+        "watch": [("Recurring revenue", "Subscription revenue stability"), ("Retention", "Customer renewals and product adoption"), ("Cash flow", "Conversion of revenue into operating cash")],
+        "research": "EverCommerce supplies software tools to service-oriented businesses. Evaluate recurring revenue quality, customer retention, sales efficiency, operating cash flow and debt. Subscription growth can be attractive, but it does not by itself establish profitability or investment value.",
+        "risks": [("Churn", "Customers may leave."), ("Competition", "Other software vendors can win accounts."), ("Debt", "Financing obligations can constrain operations."), ("Margins", "Revenue growth may not become earnings.")],
+        "lesson": "Historical trading classifications do not establish future financial performance.",
     },
 }
+
+
+CORE_ADDITIONS = ('NVDA', 'PLTR', 'AVGO', 'MU', 'TSM', 'CRWD', 'NET', 'IONQ', 'RGTI', 'RKLB', 'ASTS', 'JOBY', 'ACHR', 'OKLO', 'SMR', 'ABAT', 'FLNC', 'SOFI', 'DJT', 'BCNWF')
+# Core reports are intentionally NOT embedded in this public preview script.
+# Private research must be loaded only after server-side entitlement verification.
 
 
 def number(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    result = float(value)
-    return result if math.isfinite(result) else None
+    n = float(value)
+    return n if math.isfinite(n) else None
 
 
 def money(value):
     n = number(value)
-    if n is None:
-        return "N/A"
-    return f"{'-' if n < 0 else ''}${abs(n):,.2f}"
+    return "N/A" if n is None else f"{'-' if n < 0 else ''}${abs(n):,.2f}"
 
 
 def days(value):
@@ -115,105 +104,9 @@ def load_public_data():
     if set(records) != set(TICKERS):
         st.error("Public research tickers do not match the Starter Five.")
         st.stop()
-    return payload, records
+    return records
 
 
-st.set_page_config(page_title="DoolinIQ Free | Mobile Experience", page_icon="📱", layout="centered", initial_sidebar_state="collapsed")
-
-st.markdown("""
-<style>
-.block-container {max-width:780px;padding-top:1rem;padding-bottom:2rem}
-.dq-header,.dq-company,.dq-pulse {background:linear-gradient(135deg,#102B4B,#164A70);color:#fff;border-radius:18px;padding:18px;margin:10px 0}
-.dq-header-grid {display:grid;grid-template-columns:1.4fr 1.2fr 1fr;gap:15px;align-items:center}
-.dq-brand {font-size:29px;font-weight:900;color:#fff}
-.dq-tagline {font-size:17px;font-weight:800;color:#fff}
-.dq-small {font-size:13px;color:#D2E7F1;line-height:1.5}
-.dq-free {display:inline-block;background:#38D6AB;color:#102B4B;padding:5px 12px;border-radius:20px;font-weight:800;font-size:12px;margin-top:7px}
-.dq-stock {font-size:30px;font-weight:900;color:#fff}
-.dq-company-grid {display:grid;grid-template-columns:1fr 2fr;gap:20px;align-items:center}
-.dq-ticker {font-size:55px;font-weight:900;color:#7EE5D1}
-.dq-name {font-size:24px;font-weight:800;color:#fff}
-.dq-metrics {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
-.dq-metric {background:#1A3A5C;border-top:4px solid #38D6AB;border-radius:15px;padding:16px;color:#fff}
-.dq-number {font-size:42px;font-weight:900;color:#fff}
-.dq-label {font-size:14px;color:#8BE7D2;font-weight:800}
-.dq-trust {color:#B6C7D2;font-size:13px;line-height:1.5;margin:10px 0}
-.dq-pulse {background:#142E48}
-.dq-pulse-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.dq-pulse-stat {background:#1A3A5C;border-radius:10px;text-align:center;padding:12px 4px}
-.dq-pulse-num {font-size:28px;font-weight:850;color:#fff}
-.dq-pulse-label {font-size:12px;color:#BDE4DF}
-.dq-pulse-foot {border-top:1px solid #5A8B9D;margin-top:14px;padding-top:12px;color:#DDEBF1;font-size:13px}
-.dq-core {background:linear-gradient(135deg,#102A40,#172447);color:#F0F6FB;border:1px solid #367A91;border-radius:20px;padding:22px;margin-top:18px}
-.dq-core-title {color:#fff;font-size:25px;font-weight:850}
-.dq-core-kicker {color:#7EE5D1;font-size:12px;font-weight:800;letter-spacing:1px}
-.dq-core-copy {color:#D9E8F3;font-size:16px;line-height:1.65}
-.dq-trust-box {border:2px solid #4B8DA8;border-radius:12px;padding:12px;font-weight:750;margin:12px 0}
-div[role="radiogroup"] {background:#102B4B;border-radius:14px;padding:10px;gap:6px}
-div[role="radiogroup"] label {color:#FFFFFF!important;background:#1A3A5C;border-radius:9px;padding:6px 9px}
-div[role="radiogroup"] label p {color:#FFFFFF!important;font-weight:650}
-div[role="radiogroup"] label:has(input:checked) {background:#147D78;border:1px solid #38D6AB}
-.segment {display:inline-block;background:#159A79;border-radius:5px;height:23px;flex:1}
-.segment-loss {background:#C2CBD5}
-@media(max-width:480px){.block-container{padding-left:.7rem;padding-right:.7rem}.dq-header-grid{grid-template-columns:1.15fr 1fr;gap:9px}.dq-header-grid>div:last-child{grid-column:1/-1}.dq-brand{font-size:25px}.dq-company-grid{grid-template-columns:1fr 1.6fr;gap:10px}.dq-ticker{font-size:43px}.dq-name{font-size:20px}.dq-number{font-size:34px}.dq-metric{padding:11px}}
-</style>
-""", unsafe_allow_html=True)
-
-payload, records = load_public_data()
-if "stock_index" not in st.session_state:
-    st.session_state.stock_index = 0
-if "section" not in st.session_state:
-    st.session_state.section = "Overview"
-
-
-def change_stock(delta):
-    st.session_state.stock_index = (st.session_state.stock_index + delta) % len(TICKERS)
-    st.session_state.section = "Overview"
-
-
-idx = st.session_state.stock_index
-ticker = TICKERS[idx]
-record = records[ticker]
-info = COMPANIES[ticker]
-wins, cycles, losses = (record.get(k) for k in ("wins", "completedCycles", "losses"))
-valid_counts = (
-    all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in (wins, cycles, losses))
-    and wins + losses == cycles
-)
-score = f"{wins}/{cycles}" if valid_counts else "N/A"
-
-# Header and stock identity: approved Launch 2 presentation.
-st.markdown('<div id="dooliniq-top"></div>', unsafe_allow_html=True)
-header = (
-    '<div class="dq-header"><div class="dq-header-grid">'
-    '<div><div class="dq-brand">DoolinIQ</div><div class="dq-tagline">See what actually worked.</div>'
-    '<div class="dq-small">5 free stocks. Real historical wins. No hype.</div></div>'
-    '<div><div class="dq-tagline">STOCKS</div><div class="dq-small">Discover more. Understand more.</div>'
-    '<span class="dq-free">FREE FOREVER</span></div>'
-    f'<div><div class="dq-small">DON&#39;S STARTER FIVE</div><div class="dq-stock">{idx + 1} of 5</div></div>'
-    '</div></div>'
-)
-st.markdown(header, unsafe_allow_html=True)
-identity = (
-    '<div class="dq-company"><div class="dq-company-grid">'
-    f'<div><div class="dq-ticker">{escape(ticker)}</div><div class="dq-small">{escape(info["theme"])}</div></div>'
-    f'<div><div class="dq-name">{escape(info["name"])}</div><div class="dq-small">{escape(info["definition"])}</div></div>'
-    '</div></div>'
-)
-st.markdown(identity, unsafe_allow_html=True)
-metric_wins = str(wins) if valid_counts else "N/A"
-metric_explanation = f"{wins} wins out of {cycles} completed cycles" if valid_counts else "Historical classification unavailable"
-metrics_html = (
-    '<div class="dq-metrics">'
-    f'<div class="dq-metric"><div class="dq-number">{escape(metric_wins)}</div><div class="dq-label">Historical wins</div><div class="dq-small">Recorded classifications</div></div>'
-    f'<div class="dq-metric"><div class="dq-number">{escape(score)}</div><div class="dq-label">Completed buy/sell cycles</div><div class="dq-small">{escape(metric_explanation)}</div></div>'
-    '</div><div class="dq-trust">From approved historical records only. Not a forecast or guarantee.</div>'
-)
-st.markdown(metrics_html, unsafe_allow_html=True)
-
-# Optional manually approved observations, not a live quote feed.
-# The optional JSON file must be sanitized and never contain brokerage/private data.
-PULSE_FILE = Path(__file__).resolve().parent / "PublicData" / "DoolinIQ_Market_Pulse.json"
 def load_pulse():
     if not PULSE_FILE.is_file():
         return {}
@@ -228,17 +121,13 @@ def load_pulse():
             if not isinstance(item, dict) or item.get("ticker") not in TICKERS:
                 continue
             change = number(item.get("changePercent"))
-            source = item.get("source")
-            observed = item.get("observedAtUtc")
-            expires = item.get("expiresAtUtc")
+            source, observed, expires = (item.get(k) for k in ("source", "observedAtUtc", "expiresAtUtc"))
             if change is None or not all(isinstance(v, str) and v.strip() for v in (source, observed, expires)):
                 continue
             try:
-                observation_time = datetime.fromisoformat(observed.replace("Z", "+00:00"))
-                expiration_time = datetime.fromisoformat(expires.replace("Z", "+00:00"))
-                if observation_time.tzinfo is None or expiration_time.tzinfo is None:
-                    continue
-                if not observation_time <= now < expiration_time:
+                start = datetime.fromisoformat(observed.replace("Z", "+00:00"))
+                end = datetime.fromisoformat(expires.replace("Z", "+00:00"))
+                if start.tzinfo is None or end.tzinfo is None or not start <= now < end:
                     continue
             except ValueError:
                 continue
@@ -247,145 +136,230 @@ def load_pulse():
     except (OSError, ValueError):
         return {}
 
-pulses = load_pulse()
-up = sum(1 for x in pulses.values() if x["change"] > 0)
-down = sum(1 for x in pulses.values() if x["change"] < 0)
-flat = sum(1 for x in pulses.values() if x["change"] == 0)
-if pulses:
-    pulse_body = (
-        '<div class="dq-pulse-grid">'
-        f'<div class="dq-pulse-stat"><div class="dq-pulse-num">{up}</div><div class="dq-pulse-label">Moving up</div></div>'
-        f'<div class="dq-pulse-stat"><div class="dq-pulse-num">{down}</div><div class="dq-pulse-label">Moving down</div></div>'
-        f'<div class="dq-pulse-stat"><div class="dq-pulse-num">{flat}</div><div class="dq-pulse-label">Unchanged</div></div>'
-        '</div>'
+
+def create_checkout(price_id):
+    key = os.getenv("STRIPE_SECRET_KEY", "")
+    if not key.startswith("sk_test_") or price_id not in (CORE_MONTHLY_PRICE_ID, CORE_ANNUAL_PRICE_ID):
+        return None
+    stripe.api_key = key
+    session = stripe.checkout.Session.create(
+        mode="subscription",
+        line_items=[{"price": price_id, "quantity": 1}],
+        success_url="http://localhost:8507/?checkout=success",
+        cancel_url="http://localhost:8507/?checkout=cancel",
     )
-else:
-    pulse_body = '<div class="dq-small">Market Pulse: Quiet right now. No current observations.</div>'
+    return session.url
+
+
+def panel(kicker, headline, body, kind="blue"):
+    st.markdown(
+        f'<div class="dq-panel dq-{kind}"><div class="dq-kicker">{escape(kicker)}</div>'
+        f'<div class="dq-headline">{escape(headline)}</div><div class="dq-body">{escape(body)}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def watch_cards(items):
+    colors = ("mint", "blue", "green")
+    for i, (title, description) in enumerate(items):
+        panel(f"0{i+1} · WORTH WATCHING", title, description, colors[i % 3])
+
+
+st.set_page_config(page_title="DoolinIQ Free | Launch 2", page_icon="📱", layout="centered", initial_sidebar_state="collapsed")
+st.markdown("""
+<style>
+.block-container {max-width:780px;padding-top:1rem;padding-bottom:2rem}
+.stApp {background:#0A1628;color:#B7E9E4}
+.dq-panel {border-radius:18px;padding:18px 20px;margin:12px 0;border:1px solid #427C83;overflow-wrap:anywhere}
+.dq-blue {background:#C9EBF5;border-color:#9ED6E5}
+.dq-blue .dq-kicker,.dq-blue .dq-headline {color:#155D47}
+.dq-blue .dq-body {color:#194F62}
+.dq-mint {background:#D4F2E4;border-color:#9BDBC3}
+.dq-mint .dq-kicker,.dq-mint .dq-headline {color:#15543F}
+.dq-mint .dq-body {color:#245C62}
+.dq-green {background:#15513F;border-color:#3B997C}
+.dq-green .dq-kicker {color:#A9EFD2}
+.dq-green .dq-headline {color:#D3F8E8}
+.dq-green .dq-body {color:#B9E6F3}
+.dq-navy {background:#142E48;border-color:#31778A}
+.dq-navy .dq-kicker {color:#8CEAD1}
+.dq-navy .dq-headline {color:#AEE9F7}
+.dq-navy .dq-body {color:#B9EACF}
+.dq-kicker {font-size:12px;font-weight:850;letter-spacing:1.1px;text-transform:uppercase}
+.dq-headline {font-size:clamp(22px,5vw,29px);font-weight:900;line-height:1.2;margin:8px 0}
+.dq-body {font-size:16px;font-weight:550;line-height:1.5}
+.dq-brand {background:linear-gradient(125deg,#102B4B,#15543F);border-radius:18px;padding:20px;margin-bottom:12px}
+.dq-logo {font-size:32px;font-weight:900;color:#B6F5D7}
+.dq-brandline {font-size:19px;font-weight:800;color:#9ADFF5}
+.dq-brandnote {color:#B7E9CF;font-size:14px}
+.dq-stockline {font-size:clamp(25px,6vw,34px);font-weight:900;color:#9CE9CF}
+.dq-progress {color:#B2EAF7;font-size:18px;font-weight:850}
+.dq-metrics {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dq-metric {background:#164E40;border-radius:15px;padding:15px;border-top:4px solid #8AE8CB}
+.dq-number {font-size:clamp(29px,7vw,42px);font-weight:900;color:#C8F4E1}
+.dq-label {font-size:13px;color:#A5DFF2;font-weight:800}
+.dq-pulse {background:#14324A;border-radius:18px;padding:18px;margin:12px 0}
+.dq-pulse-move {font-size:clamp(24px,6vw,32px);font-weight:900;color:#A5F0D3}
+.dq-pulse-meta {font-size:12px;color:#B1DCE8;overflow-wrap:anywhere}
+.dq-hint {color:#A5DDEB;font-size:13px}
+div[role="radiogroup"] {background:#14324A;border-radius:14px;padding:8px}
+div[role="radiogroup"] label {background:#1A4A5C;border-radius:9px;padding:7px}
+div[role="radiogroup"] label p {color:#C3F4DF!important;font-weight:800}
+div[role="radiogroup"] label:has(input:checked) {background:#176C56;border:1px solid #83E5C6}
+.stButton button {background:#176C56!important;color:#D9FAED!important;border:1px solid #7BDDBF!important;font-weight:800!important}
+.stButton button:hover {background:#23836B!important}
+[data-testid="stMetricValue"] {color:#B4EFD3}
+[data-testid="stMetricLabel"] {color:#A7DDF0}
+[data-testid="stExpander"] {background:#153B50;border:1px solid #4B988B;border-radius:12px}
+[data-testid="stExpander"] summary {color:#A9F0D1;font-weight:800}
+@media(max-width:480px){.block-container{padding-left:.7rem;padding-right:.7rem}.dq-panel{padding:14px}.dq-brand{padding:16px}}
+</style>
+""", unsafe_allow_html=True)
+
+records = load_public_data()
+if "stock_index" not in st.session_state:
+    st.session_state.stock_index = 0
+if "section" not in st.session_state:
+    st.session_state.section = "Overview"
+
+
+def change_stock(delta):
+    st.session_state.stock_index = (st.session_state.stock_index + delta) % len(TICKERS)
+    st.session_state.section = "Overview"
+
+
+idx = st.session_state.stock_index
+if not isinstance(idx, int) or not 0 <= idx < len(TICKERS):
+    idx = 0
+    st.session_state.stock_index = 0
+ticker = TICKERS[idx]
+record = records[ticker]
+info = COMPANIES[ticker]
+wins, cycles, losses = (record.get(k) for k in ("wins", "completedCycles", "losses"))
+valid_counts = (all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in (wins, cycles, losses)) and wins + losses == cycles)
+score = f"{wins}/{cycles}" if valid_counts else "N/A"
+
+st.markdown('<div id="dooliniq-top"></div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="dq-brand"><div class="dq-logo">DoolinIQ</div>'
+    '<div class="dq-brandline">See what actually worked.</div>'
+    '<div class="dq-brandnote">Five Free Forever stocks · Historical research · No hype</div>'
+    f'<div class="dq-progress">DON\'S STARTER FIVE · {idx+1}/5</div></div>',
+    unsafe_allow_html=True,
+)
+panel(f"STOCK {idx+1} OF 5 · {info['theme']}", f"{ticker} · {info['name']}", info["definition"], "navy")
+st.markdown(
+    '<div class="dq-metrics">'
+    f'<div class="dq-metric"><div class="dq-number">{wins if valid_counts else "N/A"}</div><div class="dq-label">Historical wins</div></div>'
+    f'<div class="dq-metric"><div class="dq-number">{escape(score)}</div><div class="dq-label">Wins / completed cycles</div></div></div>',
+    unsafe_allow_html=True,
+)
+st.caption("From approved historical records only. Not a forecast or guarantee.")
+
+pulses = load_pulse()
 stock_pulse = pulses.get(ticker)
 if stock_pulse:
     change = stock_pulse["change"]
     movement = "Up" if change > 0 else "Down" if change < 0 else "Unchanged"
-    stock_line = (f'<div class="dq-small">{escape(ticker)}: {movement} {change:+.2f}% | '
-                  f'Observed {escape(stock_pulse["observed"])} | Source: {escape(stock_pulse["source"])} | '
-                  f'Expires {escape(stock_pulse["expires"])}</div>')
+    movement_line = f"{ticker}: {movement} {abs(change):.2f}%"
+    pulse_meta = f"Manual observation · {stock_pulse['observed']} · Source: {stock_pulse['source']} · Expires: {stock_pulse['expires']}"
 else:
-    stock_line = f'<div class="dq-small">{escape(ticker)}: Quiet right now</div>'
-pulse_html = (
-    '<div class="dq-pulse"><div class="dq-tagline">MARKET PULSE</div>'
-    '<div class="dq-small">What&#39;s moving today? Manually published observations among the Free Five.</div>'
-    + pulse_body + '<div class="dq-pulse-foot"><b>Building toward a 500-stock watchlist</b><div>Free explores 5. Core unlocks 25. Future tiers expand coverage.</div></div>'
-    + stock_line + '</div>'
+    movement_line = f"{ticker}: Quiet right now"
+    pulse_meta = "No current approved observation. Not a live quote feed."
+st.markdown(
+    '<div class="dq-pulse"><div class="dq-kicker" style="color:#9CEBD2">MARKET PULSE</div>'
+    f'<div class="dq-pulse-move">{escape(movement_line)}</div>'
+    f'<div class="dq-pulse-meta">{escape(pulse_meta)}</div>'
+    '<div class="dq-hint">Free tracks 5 · Core plans 25 · Long-term goal: 500</div></div>',
+    unsafe_allow_html=True,
 )
-st.markdown(pulse_html, unsafe_allow_html=True)
-st.caption("Prices can change quickly. Observations are not live quotes or trading advice.")
-
 previous, progress, next_stock = st.columns([2, 1, 2])
 with previous:
-    st.button("Previous", on_click=change_stock, args=(-1,), use_container_width=True)
+    st.button("◀ Previous", key="nav_previous", on_click=change_stock, args=(-1,), use_container_width=True)
 with progress:
-    st.markdown(f"**{idx + 1} of 5**")
+    st.markdown(f"**{idx+1}/5**")
 with next_stock:
-    st.button("Next", on_click=change_stock, args=(1,), use_container_width=True)
+    st.button("Next ▶", key="nav_next", on_click=change_stock, args=(1,), use_container_width=True)
 
-st.radio("Explore this stock", ("Overview", "Research", "History", "Risks"), key="section", horizontal=True)
+st.radio("Explore this stock", ("Overview", "Research", "Portfolio", "History", "Risks"), key="section", horizontal=True)
 section = st.session_state.section
 
 if section == "Overview":
-    st.subheader(f"{ticker} Overview")
-    with st.container(border=True):
-        st.markdown("**What does this company do?**")
-        st.write(info["definition"])
-    with st.container(border=True):
-        st.markdown(f"**Why {ticker}?**")
-        st.write(info["rationale"])
-    st.markdown("#### What matters next?")
-    for title, outcome in info["watch"]:
-        with st.container(border=True):
-            st.markdown(f"**{title}**")
-            st.write(outcome)
-    st.caption(f"Average holding period: {days(record.get('averageHoldingDays'))}")
+    panel("THE FIVE-SECOND TAKE", info["name"], info["definition"], "blue")
+    panel("WHY THIS STOCK?", "Historical context", info["rationale"], "green")
+    st.subheader("Three things worth watching")
+    watch_cards(info["watch"])
+    st.caption(f"Average recorded holding period: {days(record.get('averageHoldingDays'))}")
 
 elif section == "Research":
-    st.subheader("Research")
-    st.caption("THE FIVE-SECOND TAKE")
-    st.markdown(f"### {info['definition']}")
-    st.markdown("#### Three things worth watching")
-    for title, outcome in info["watch"]:
-        with st.container(border=True):
-            st.markdown(f"**{title}**")
-            st.write(outcome)
-    with st.expander(f"Go deeper: How to evaluate {ticker}"):
+    panel("THE FIVE-SECOND TAKE", info["definition"], "Three things worth watching before going deeper.", "blue")
+    watch_cards(info["watch"])
+    with st.expander(f"Go deeper · {ticker}"):
         st.write(info["research"])
-        st.markdown("**Research context**")
+        st.markdown("**Additional historical research context**")
         st.write(record.get("whyResearch") or "Consult verified company disclosures and market developments.")
-        st.caption("Research priorities do not establish that a new development has occurred.")
+        st.caption("Evergreen educational context, not a claim about current developments.")
+    panel("CORE INTELLIGENCE · SUBSCRIBERS", "Go beyond the headlines", "Business and competition · Financial health · Growth catalysts · Risks and warning signs · DoolinIQ bottom line", "green")
+    st.info("Core Intelligence is planned for all 25 stocks, including these five Free Forever selections. Verified subscriber access is not yet implemented, so protected reports are not displayed.")
+    with st.expander("Questions Core Intelligence answers"):
+        st.markdown("- What gives this company a competitive advantage, and can it last?")
+        st.markdown("- Is growth translating into financial strength and cash flow?")
+        st.markdown("- Which developments could change the investment case?")
+        st.markdown("- What risks might investors be overlooking?")
+        st.markdown("- What does the verified evidence suggest deserves closer attention?")
+        st.caption("Answers and source-backed analysis are reserved for verified Core subscribers.")
 
-    # Public preview only; paid reports require server-side authorization.
-    core_preview = (
-        '<div class="dq-core"><div class="dq-core-kicker">DOOLINIQ CORE EXCLUSIVE</div>'
-        '<div class="dq-core-title">Full Research Report</div>'
-        '<p class="dq-core-copy">Company-specific fundamentals, financial context, competition and historical interpretation.</p>'
-        '<div class="dq-core-kicker">INCLUDED IN CORE</div>'
-        '<div class="dq-core-copy">01 - Business fundamentals | 02 - Financial performance | 03 - Competitive position | '
-        '04 - Historical trading analysis | 05 - What matters next</div>'
-        '<p class="dq-core-copy">25 STOCKS - EXTENDED RESEARCH</p></div>'
-    )
-    st.markdown(core_preview, unsafe_allow_html=True)
-    st.caption("Full Research Reports require verified DoolinIQ Core subscriber access.")
+elif section == "Portfolio":
+    panel("YOUR PORTFOLIO AT A GLANCE", "$8.97", "Illustrative portfolio value · Not a connected brokerage account", "blue")
+    panel("START SMALL · RESEARCH SMART", "Knowledge matters at every budget", "DoolinIQ welcomes investors with small starting balances and investors managing larger portfolios.", "green")
+    st.subheader("Explore a position")
+    panel(f"{ticker} · SAMPLE RESEARCH CARD", info["name"], info["definition"], "navy")
+    with st.expander("How I watch mine, and what you can learn"):
+        st.write("See how I organize my watchlist, evaluate historical trades and consider risks before making decisions. Use the approach as a research framework for your own choices, not as instructions to copy my trades.")
+        st.caption("This is an illustrative educational example, not a live account or personalized recommendation.")
+    st.caption("$8.97 is a fictional demonstration balance. No holdings or returns are implied.")
 
 elif section == "History":
-    st.subheader("Historical record")
+    panel("THE FIVE-SECOND TAKE", "What does the record show?", "Completed historical cycles and realized results, not predictions of future returns.", "blue")
     a, b, c = st.columns(3)
     a.metric("Cycles", str(cycles) if valid_counts else "N/A")
     b.metric("Wins", str(wins) if valid_counts else "N/A")
     c.metric("Losses", str(losses) if valid_counts else "N/A")
     if valid_counts and cycles > 0:
-        # Segment counts reflect aggregate classifications, not individual trade returns.
-        segments = ''.join('<span class="segment"></span>' for _ in range(wins))
-        segments += ''.join('<span class="segment segment-loss"></span>' for _ in range(losses))
-        st.markdown('<div style="display:flex;gap:5px">' + segments + '</div>', unsafe_allow_html=True)
-        st.caption("Each segment represents one recorded classification, not a percentage return.")
-    st.markdown('<div class="trust">From approved historical records only. Not a forecast or guarantee.</div>', unsafe_allow_html=True)
+        st.progress(wins / cycles, text=f"{wins} wins of {cycles} completed cycles")
+    panel("HISTORICAL CONTEXT", "What the numbers mean", info["lesson"], "green")
     x, y = st.columns(2)
-    x.metric("Average holding period", days(record.get("averageHoldingDays")))
+    x.metric("Avg. holding period", days(record.get("averageHoldingDays")))
     y.metric("Net realized P/L", money(record.get("netRealizedProfitLoss")))
-    with st.container(border=True):
-        st.markdown("**What this history shows**")
-        st.write(info["lesson"])
-    with st.expander("Understand the numbers"):
-        st.write("These are historical aggregate figures. Individual trade entries, exits and per-cycle percentage returns are not included in the approved public summary.")
+    with st.expander("Go deeper · Understand the numbers"):
+        st.write("These figures summarize approved historical records. Individual trades, entry and exit prices, time-series quotes and per-cycle returns are not present in this public summary.")
+        st.write("A 1-month, 3-month, 6-month or 1-year price chart will only be added when verified dated price data is available.")
+    st.caption("Historical educational records only. Not a forecast or guarantee.")
 
 else:
-    st.subheader("What could go wrong?")
-    for title, explanation in info["risks"]:
-        with st.container(border=True):
-            st.markdown(f"**{title}**")
-            st.write(explanation)
-    st.markdown("#### What to monitor")
+    panel("RISK CHECK", "What could go wrong?", "Historical wins do not remove investment risk.", "blue")
+    for i, (title, explanation) in enumerate(info["risks"]):
+        panel(f"RISK {i+1}", title, explanation, "green" if i % 2 else "navy")
+    st.subheader("What to monitor")
     for title, _ in info["watch"]:
         st.markdown(f"- {title}")
-    st.markdown('<div class="trust">Historical wins do not remove investment risk.</div>', unsafe_allow_html=True)
 
 st.divider()
-st.caption("Historical educational research only. No live market prices, personalized investment advice, brokerage access, or trading capability.")
-st.markdown('[Back to top](#dooliniq-top)')
+st.caption("Educational research only · No live prices, personalized investment advice, brokerage access or trading capability.")
+st.markdown("[Back to top](#dooliniq-top)")
 st.caption("DoolinIQ Free · Launch 2 sandbox prototype")
 
-# Stripe sandbox purchase test only. Checkout success does not grant Core access.
 st.divider()
-st.subheader("Upgrade to DoolinIQ Core")
-st.write("Explore 25 research stocks, including the five permanent Free Forever selections.")
+panel("DOOLINIQ CORE", "Explore 25 research stocks", "Five Free Forever stocks remain available. Core subscriber access is not yet enabled.", "navy")
 monthly_col, annual_col = st.columns(2)
 with monthly_col:
     st.metric("Monthly", "$0.99")
     monthly_clicked = st.button("Choose Monthly", key="v2_monthly", use_container_width=True)
 with annual_col:
     st.metric("Annual", "$9.99")
-    st.caption("Save approximately 16%")
+    st.caption("Save approximately 16% vs. monthly")
     annual_clicked = st.button("Choose Annual", key="v2_annual", use_container_width=True)
-
 if monthly_clicked or annual_clicked:
-    # Clear the prior session link before requesting another price.
     st.session_state.pop("core_checkout_url", None)
     selected_price = CORE_MONTHLY_PRICE_ID if monthly_clicked else CORE_ANNUAL_PRICE_ID
     try:
@@ -393,10 +367,23 @@ if monthly_clicked or annual_clicked:
         if checkout_url:
             st.session_state["core_checkout_url"] = checkout_url
         else:
-            st.warning("Stripe sandbox credentials are not configured.")
+            st.warning("Stripe TEST credentials are not configured.")
     except stripe.error.StripeError:
         st.error("Unable to start Stripe test Checkout.")
-
 if st.session_state.get("core_checkout_url"):
-    st.link_button("Continue to secure Stripe Checkout", st.session_state["core_checkout_url"], use_container_width=True)
-st.caption("Sandbox testing only. No live payments or paid research access are enabled.")
+    st.link_button("Continue to secure Stripe TEST Checkout", st.session_state["core_checkout_url"], use_container_width=True)
+st.caption("Sandbox only. Checkout success does not grant access. No live payments or paid research access are enabled.")
+
+st.divider()
+st.subheader("Core Intelligence · Featured stock")
+st.caption("A single public teaser. Core includes 25 stocks, with deeper research for the five Free Forever selections too.")
+panel("CORE SPOTLIGHT · DJT", "Trump Media & Technology Group", "The headlines attract attention. What do the company's filings reveal about its business and financial outlook?", "blue")
+with st.expander("Five questions worth asking about DJT"):
+    st.markdown("- How does the company generate revenue, and what would make it sustainable?")
+    st.markdown("- What do its latest filings reveal about cash, expenses and operating losses?")
+    st.markdown("- Which announced ventures are operating businesses versus proposals?")
+    st.markdown("- How could share issuance, ownership and market volatility affect investors?")
+    st.markdown("- What evidence would strengthen or weaken the long-term investment case?")
+    st.caption("Core Intelligence provides the researched answers after verified subscriber access is enabled.")
+st.warning("SECURITY HOLD: Core data access is not activated. Do not deploy paid research or enable live payments until identity, Stripe webhook verification and server-side entitlements are implemented and tested.")
+
