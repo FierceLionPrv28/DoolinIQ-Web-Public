@@ -6,7 +6,25 @@ from html import escape
 from pathlib import Path
 
 import streamlit as st
+import os
+import stripe
+CORE_MONTHLY_PRICE_ID = "price_1Uqw8SFHAtbDFK1GtRUsBzek"
+CORE_ANNUAL_PRICE_ID = "price_1UqwIRFHAtbDFK1GJhMOag3x"
+stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "")
+def create_checkout(price_id):
+    if not stripe.api_key.startswith("sk_test_"):
+        return None
 
+    if price_id not in (CORE_MONTHLY_PRICE_ID, CORE_ANNUAL_PRICE_ID):
+        return None
+
+    session = stripe.checkout.Session.create(
+        mode="subscription",
+        line_items=[{"price": price_id, "quantity": 1}],
+        success_url="http://localhost:8507/?checkout=success",
+        cancel_url="http://localhost:8507/?checkout=cancel",
+    )
+    return session.url
 # DoolinIQ second-launch presentation prototype.
 # Public educational data only. No payments or brokerage connections.
 TICKERS = ("SOUN", "F", "NG", "ESRT", "EVCM")
@@ -231,3 +249,65 @@ st.divider()
 st.caption("Historical educational research only. No live market prices, personalized investment advice, brokerage access, or trading capability.")
 st.markdown('[↑ Back to top](#dooliniq-top)')
 st.caption("DoolinIQ Free · Second-launch presentation prototype · No subscription purchasing")
+# ============================================================
+# DOOLINIQ CORE - STRIPE SANDBOX SUBSCRIPTIONS
+# ============================================================
+
+st.divider()
+st.subheader("Upgrade to DoolinIQ Core")
+
+st.write(
+    "Explore 25 research stocks, including the five "
+    "permanent Free Forever selections."
+)
+
+monthly_col, annual_col = st.columns(2)
+
+with monthly_col:
+    st.metric("Monthly", "$0.99")
+    monthly_clicked = st.button(
+        "Choose Monthly",
+        key="v2_monthly",
+        use_container_width=True,
+    )
+
+with annual_col:
+    st.metric("Annual", "$9.99")
+    st.caption("Save approximately 16%")
+    annual_clicked = st.button(
+        "Choose Annual",
+        key="v2_annual",
+        use_container_width=True,
+    )
+
+if monthly_clicked or annual_clicked:
+    selected_price = (
+        CORE_MONTHLY_PRICE_ID
+        if monthly_clicked
+        else CORE_ANNUAL_PRICE_ID
+    )
+
+    try:
+        checkout_url = create_checkout(selected_price)
+
+        if checkout_url:
+            st.session_state["core_checkout_url"] = checkout_url
+        else:
+            st.warning(
+                "Stripe sandbox credentials are not configured."
+            )
+
+    except stripe.error.StripeError:
+        st.error("Unable to start Stripe test Checkout.")
+
+if st.session_state.get("core_checkout_url"):
+    st.link_button(
+        "Continue to secure Stripe Checkout",
+        st.session_state["core_checkout_url"],
+        use_container_width=True,
+    )
+
+st.caption(
+    "Sandbox testing only. No live payments or paid "
+    "research access are enabled."
+)
