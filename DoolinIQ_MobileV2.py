@@ -69,9 +69,25 @@ COMPANIES = {
 }
 
 
-CORE_ADDITIONS = ('NVDA', 'PLTR', 'AVGO', 'MU', 'TSM', 'CRWD', 'NET', 'IONQ', 'RGTI', 'RKLB', 'ASTS', 'JOBY', 'ACHR', 'OKLO', 'SMR', 'ABAT', 'FLNC', 'SOFI', 'DJT', 'BCNWF')
-# Core reports are intentionally NOT embedded in this public preview script.
-# Private research must be loaded only after server-side entitlement verification.
+CORE_ADDITIONS = ('PLAY', 'FLO', 'BLDP', 'BB', 'LUMN', 'TSLA', 'SNAP', 'AMC', 'SPCX', 'AMZN', 'COTY', 'COUR', 'CXM', 'LZ', 'SMR', 'UPS', 'WOOF', 'ZIP', 'DJT', 'BCNWF')
+# Only public catalog identifiers are embedded in this public application.
+CORE_NAMES = {'PLAY': 'Dave & Buster’s', 'FLO': 'Flowers Foods', 'BLDP': 'Ballard Power', 'BB': 'BlackBerry', 'LUMN': 'Lumen Technologies', 'TSLA': 'Tesla', 'SNAP': 'Snap', 'AMC': 'AMC Entertainment', 'SPCX': 'SpaceX (identity unverified)', 'AMZN': 'Amazon', 'COTY': 'Coty', 'COUR': 'Coursera', 'CXM': 'Sprinklr', 'LZ': 'LegalZoom', 'SMR': 'NuScale Power', 'UPS': 'UPS', 'WOOF': 'Petco', 'ZIP': 'ZipRecruiter', 'DJT': 'Trump Media & Technology Group', 'BCNWF': 'Bitcoin Well'}
+PRIVATE_CORE_FILE = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "DoolinIQ" / "PrivateResearch" / "DoolinIQ_Core20_Private_Research.json"
+
+
+def load_private_core():
+    """Call only AFTER checking the current user's server-side entitlement."""
+    try:
+        payload = json.loads(PRIVATE_CORE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    data = payload.get("records") if isinstance(payload, dict) else None
+    if not isinstance(data, dict) or set(data) != set(CORE_ADDITIONS):
+        return {}
+    if not all(isinstance(v, dict) and all(isinstance(v.get(k), str) for k in
+               ("name", "theme", "business", "direction", "risks")) for v in data.values()):
+        return {}
+    return data
 
 
 def number(value):
@@ -301,7 +317,7 @@ elif section == "Research":
         st.write(record.get("whyResearch") or "Consult verified company disclosures and market developments.")
         st.caption("Evergreen educational context, not a claim about current developments.")
     panel("CORE INTELLIGENCE · SUBSCRIBERS", "Go beyond the headlines", "Business and competition · Financial health · Growth catalysts · Risks and warning signs · DoolinIQ bottom line", "green")
-    st.info("Core Intelligence is planned for all 25 stocks, including these five Free Forever selections. Verified subscriber access is not yet implemented, so protected reports are not displayed.")
+    st.info("Core Intelligence covers the 25-stock universe. Detailed private historical reports are not yet connected; subscriber access is checked below.")
     with st.expander("Questions Core Intelligence answers"):
         st.markdown("- What gives this company a competitive advantage, and can it last?")
         st.markdown("- Is growth translating into financial strength and cash flow?")
@@ -351,7 +367,7 @@ st.markdown("[Back to top](#dooliniq-top)")
 st.caption("DoolinIQ Free · Launch 2 sandbox prototype")
 
 st.divider()
-panel("DOOLINIQ CORE", "Explore 25 research stocks", "Five Free Forever stocks remain available. Core subscriber access is not yet enabled.", "navy")
+panel("DOOLINIQ CORE", "Explore 25 research stocks", "Five Free Forever stocks remain available. Verified subscribers can open the Core research workspace; full historical reports are pending validation.", "navy")
 monthly_col, annual_col = st.columns(2)
 with monthly_col:
     st.metric("Monthly", "$0.99")
@@ -425,7 +441,7 @@ if core_email:
         core_auth.revoke_session(current_token)
         st.session_state.pop("core_session_token", None)
         st.rerun()
-    st.info("Core research reports are still awaiting verified content and secure production storage. No protected reports have been published.")
+    st.info("The Core workspace below is available during your verified session. Detailed historical records await validated private storage.")
 else:
     st.caption("Core is locked until email ownership and an eligible Stripe subscription are verified.")
 with st.expander("Subscription not found?"):
@@ -434,6 +450,47 @@ with st.expander("Verification temporarily unavailable?"):
     st.write("Your payment has not been changed. Please try again or contact support.")
 st.markdown("**Customer support:** [DM @FierceLionPrv28 on X](https://x.com/FierceLionPrv28)")
 st.caption("Never share verification codes or card details in DMs.")
+
+# Recheck Stripe entitlement on each rerun before displaying protected material.
+# This local prototype does not ship full paid workbook records.
+if core_email:
+    st.divider()
+    st.subheader("Core Intelligence · Subscriber workspace")
+    st.caption("25-stock membership: Free Five plus 20 additions. Editorial research baseline; unverified market facts are not current quotes.")
+    core_selected = st.selectbox("Select a Core addition", CORE_ADDITIONS, key="core_protected_stock",
+                                 format_func=lambda t: f"{t} · {CORE_NAMES[t]}")
+    core_profiles = load_private_core()
+    core_profile = core_profiles.get(core_selected)
+    if not core_profile:
+        st.warning("Private Core editorial research is not installed or is incomplete. Core remains protected; no data has been published.")
+        st.stop()
+    core_tab_overview, core_tab_research, core_tab_history, core_tab_risks = st.tabs(
+        ["Overview", "Research", "History", "Risks"])
+    with core_tab_overview:
+        panel(core_selected, core_profile["name"], core_profile["business"], "blue")
+        st.write("Direction to monitor:", core_profile["direction"])
+    with core_tab_research:
+        st.markdown("**Business and production**")
+        st.write(core_profile["business"])
+        st.markdown("**Mission, strategy and outlook: research summary**")
+        st.write(core_profile["direction"])
+        st.caption("Late-December-2026 editorial input; issuer claims, forecasts and listing status require independent verification.")
+        st.info("Detailed source-verified paid research is not connected to protected storage yet.")
+    with core_tab_history:
+        if core_selected == "BCNWF":
+            st.info("BCNWF is exempt from the two-winning-cycle eligibility rule.")
+        else:
+            st.warning("Two completed winning cycles have not been verified for this stock. No invented statistics are shown.")
+        st.caption("Historical cycle totals will be displayed only from a verified approved snapshot.")
+    with core_tab_risks:
+        st.write(core_profile["risks"])
+        if core_selected == "SPCX":
+            st.warning("SPCX public ticker and exchange listing are not verified. Do not treat this as a confirmed tradeable security.")
+    st.divider()
+    st.subheader("Core · Free Five research")
+    st.caption("The five Free Forever research cards remain available above without a subscription. Expanded source-verified Core reports are not yet connected.")
+else:
+    st.caption("The 20-stock research workspace is locked until email verification and eligible Stripe subscription are confirmed.")
 
 st.divider()
 st.subheader("Core Intelligence · Featured stock")
@@ -446,5 +503,5 @@ with st.expander("Five questions worth asking about DJT"):
     st.markdown("- How could share issuance, ownership and market volatility affect investors?")
     st.markdown("- What evidence would strengthen or weaken the long-term investment case?")
     st.caption("Core Intelligence provides the researched answers after verified subscriber access is enabled.")
-st.warning("LOCAL SANDBOX ONLY: Login is connected, but production-grade persistent authentication, subscription webhooks and protected Core research delivery are not yet implemented. Do not activate live payments or publish paid reports.")
+st.warning("LOCAL SANDBOX ONLY: Email verification and Stripe TEST subscription checks gate the editorial workspace. Production webhooks, persistent entitlements and protected detailed research delivery remain unfinished. Do not activate live payments.")
 
