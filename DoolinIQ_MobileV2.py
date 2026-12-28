@@ -374,6 +374,35 @@ if st.session_state.get("core_checkout_url"):
     st.link_button("Continue to secure Stripe TEST Checkout", st.session_state["core_checkout_url"], use_container_width=True)
 st.caption("Sandbox only. Checkout success does not grant access. No live payments or paid research access are enabled.")
 
+# Subscriber access presentation. This is intentionally NOT a working login:
+# no email is sent, no code is accepted, and no protected data is loaded.
+# Wire this to a verified server-side identity and Stripe entitlement service
+# before enabling these controls or deploying paid research.
+st.divider()
+panel("ALREADY SUBSCRIBED?", "Sign in to DoolinIQ Core", "Use the email address from your Stripe Checkout. A one-time code will verify your email before Core access is granted.", "blue")
+subscriber_email = st.text_input(
+    "Stripe subscription email",
+    placeholder="you@example.com",
+    key="core_subscriber_email_preview",
+    help="This field is a layout preview only. No email is transmitted or stored by this feature.",
+)
+st.button("Send one-time verification code", disabled=True, use_container_width=True, key="core_send_code_preview")
+st.caption("We'll email a one-time code to your Checkout email. Never share it. Code expires after 10 minutes.")
+panel("YOUR SUBSCRIPTION CONTINUES", "15-minute sign-in sessions", "Once verified, Core unlocks for 15 minutes. When that session ends, request another code at no extra charge while your subscription remains eligible.", "green")
+with st.expander("What happens after verification?"):
+    st.markdown("**Core Intelligence unlocked:** Explore all 25 stocks, including deeper research for the Free Five.")
+    st.markdown("**Session expires:** After 15 minutes, protected research locks until you verify again.")
+    st.markdown("**Subscription continues:** Your monthly or annual billing is separate from the session timer.")
+    st.caption("This is a description of the planned behavior. Authentication is not active yet.")
+with st.expander("Subscription not found?"):
+    st.write("We couldn't verify an eligible DoolinIQ Core subscription for this email address. Please check that it matches your Stripe Checkout email.")
+    st.write("Already paid? Do not purchase again until we've helped you.")
+with st.expander("Verification temporarily unavailable?"):
+    st.write("We couldn't check your subscription right now. Your payment has not been changed. Please try again or contact support.")
+st.markdown("**Customer support:** [DM @FierceLionPrv28 on X](https://x.com/FierceLionPrv28)")
+st.caption("Do not share verification codes, passwords, card details or Stripe credentials through X DMs.")
+st.info("Subscriber sign-in is a design preview. The verification service is not yet connected, so the send-code button is disabled and Core research remains locked.")
+
 st.divider()
 st.subheader("Core Intelligence · Featured stock")
 st.caption("A single public teaser. Core includes 25 stocks, with deeper research for the five Free Forever selections too.")
