@@ -3,3 +3,5 @@
 .env.*
 __pycache__/
 *.pyc
+DoolinIQ_MobileV2_BeforeAuth.py
+*.db
