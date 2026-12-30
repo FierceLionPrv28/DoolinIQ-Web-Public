@@ -122,7 +122,17 @@ def eligible_subscription(email: str, stripe_secret_key: str) -> bool:
     if not stripe_secret_key.startswith('sk_live_'):
         raise RuntimeError('Stripe test credentials are not configured.')
     stripe.api_key = stripe_secret_key
-    customers = stripe.Customer.list(email=email, limit=100)
+    try:
+        customers = stripe.Customer.list(email=email, limit=100)
+    except stripe.error.AuthenticationError as exc:
+        print(
+            "Stripe authentication rejected; "
+            f"HTTP status={getattr(exc, 'http_status', 'unknown')}; "
+            f"error code={getattr(exc, 'code', 'unknown')}",
+            flush=True
+        )
+        raise
+
     now = int(time.time())
     for customer in customers.auto_paging_iter():
         subscriptions = stripe.Subscription.list(customer=customer.id, status='all', limit=100)
