@@ -84,7 +84,7 @@ def send_code(email: str, resend_key: str, sender: str = 'DoolinIQ Verification 
         })
     except Exception as exc:
         print(
-            f"Resend delivery failure type: {type(exc).__name__}",
+            f"Resend delivery failure: {type(exc).__name__}; code={getattr(exc, 'code', 'unknown')}",
             flush=True
         )
         # Do not leave a usable code when email delivery fails.
