@@ -573,7 +573,8 @@ else:
                         st.rerun()
                     else:
                         st.error('No eligible TEST subscription or invalid code. Do not pay twice.')
-                except (RuntimeError,KeyError,OSError,stripe.error.StripeError):
+                except (RuntimeError, KeyError, OSError, stripe.error.StripeError) as exc:
+                    print(type(exc).__name__, flush=True)
                     st.error('Verification temporarily unavailable.')
         st.caption('One-time code: 10 minutes · Subscriber session: 15 minutes')
 
