@@ -73,15 +73,29 @@ def send_code(email: str, resend_key: str, sender: str = 'DoolinIQ Verification 
     resend.api_key = resend_key
     try:
         resend.Emails.send({
-            'from': sender, 'to': [email], 'subject': 'Your DoolinIQ verification code',
-            'text': f'Your DoolinIQ code is {code}. It expires in 10 minutes. Do not share it.\n'
-                    'If you did not request this, ignore this email.'
+            'from': sender,
+            'to': [email],
+            'subject': 'Your DoolinIQ verification code',
+            'text': (
+                f'Your DoolinIQ code is {code}. It expires in 10 minutes. '
+                'Do not share it.\n'
+                'If you did not request this, ignore this email.'
+            )
         })
-    except Exception:
+    except Exception as exc:
+        print(
+            f"Resend delivery failure type: {type(exc).__name__}",
+            flush=True
+        )
         # Do not leave a usable code when email delivery fails.
         with _db() as con:
-            con.execute('UPDATE codes SET consumed=1 WHERE email=?', (email,))
-        raise RuntimeError('Verification temporarily unavailable. Please try again.') from None
+            con.execute(
+                'UPDATE codes SET consumed=1 WHERE email=?',
+                (email,)
+            )
+        raise RuntimeError(
+            'Verification temporarily unavailable. Please try again.'
+        ) from None
     return 'If permitted, a code will be sent. Check your email.'
 
 
