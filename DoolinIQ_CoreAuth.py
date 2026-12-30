@@ -22,7 +22,7 @@ SESSION_EXPIRY_SECONDS = 900
 REQUEST_COOLDOWN_SECONDS = 60
 MAX_REQUESTS_PER_HOUR = 5
 MAX_CODE_ATTEMPTS = 5
-CORE_PRICE_IDS = {"price_1Uqw8SFHAtbDFK1GtRUsBzek", "price_1UqwIRFHAtbDFK1GJhMOag3x"}
+CORE_PRICE_IDS = {"price_1UqxlZ2UCDvCXuRUSIA2wjpd", "price_1UqxlX2UCDvCXuRUtUFdJwX4"}
 
 DB_PATH = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'DoolinIQ' / 'Auth' / 'core_auth.db'
 
@@ -119,7 +119,7 @@ def verify_code(email: str, code: str) -> bool:
 def eligible_subscription(email: str, stripe_secret_key: str) -> bool:
     """Local Stripe TEST-mode check. Do not rely on email alone as identity."""
     email = _normalize_email(email)
-    if not stripe_secret_key.startswith('sk_test_'):
+    if not stripe_secret_key.startswith('sk_live_'):
         raise RuntimeError('Stripe test credentials are not configured.')
     stripe.api_key = stripe_secret_key
     customers = stripe.Customer.list(email=email, limit=100)

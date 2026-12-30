@@ -13,8 +13,8 @@ import DoolinIQ_CoreAuth as core_auth
 
 # DoolinIQ Launch 2. Local TEST sandbox. Never enable live payments here.
 # PRIVATE LOCAL COPY ONLY: embedded Core research must not be committed to public GitHub.
-CORE_MONTHLY_PRICE_ID = "price_1Uqw8SFHAtbDFK1GtRUsBzek"
-CORE_ANNUAL_PRICE_ID = "price_1UqwIRFHAtbDFK1GJhMOag3x"
+CORE_MONTHLY_PRICE_ID = "price_1UqxlZ2UCDvCXuRUSIA2wjpd"
+CORE_ANNUAL_PRICE_ID = "price_1UqxlX2UCDvCXuRUtUFdJwX4"
 FREE = ("SOUN", "F", "NG", "ESRT", "EVCM")
 CORE = ("PLAY", "FLO", "BLDP", "BB", "LUMN", "TSLA", "SNAP", "AMC", "SPCX", "AMZN", "COTY", "COUR", "CXM", "LZ", "SMR", "UPS", "WOOF", "ZIP", "DJT", "BCNWF")
 ALL = FREE + CORE
@@ -263,9 +263,9 @@ def workbook_sales_panel(ticker):
 def checkout(price_id):
     try: key=os.getenv('STRIPE_SECRET_KEY','') or st.secrets.get('STRIPE_SECRET_KEY','')
     except (OSError,KeyError,FileNotFoundError): key=os.getenv('STRIPE_SECRET_KEY','')
-    if not isinstance(key,str) or not key.startswith('sk_test_') or price_id not in (CORE_MONTHLY_PRICE_ID,CORE_ANNUAL_PRICE_ID): return None
+    if not isinstance(key,str) or not key.startswith('sk_live_') or price_id not in (CORE_MONTHLY_PRICE_ID,CORE_ANNUAL_PRICE_ID): return None
     stripe.api_key=key
-    session=stripe.checkout.Session.create(mode='subscription',line_items=[{'price':price_id,'quantity':1}],success_url='http://localhost:8507/?checkout=success',cancel_url='http://localhost:8507/?checkout=cancel')
+    session=stripe.checkout.Session.create(mode='subscription',line_items=[{'price':price_id,'quantity':1}],success_url='https://dooliniq.com/?checkout=success',cancel_url='https://dooliniq.com/?checkout=cancel')
     return session.url
 
 st.set_page_config(page_title='DoolinIQ | Launch 2',page_icon='📱',layout='centered',initial_sidebar_state='collapsed')
