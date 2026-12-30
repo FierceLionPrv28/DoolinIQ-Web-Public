@@ -547,8 +547,8 @@ else:
                     st.info(message)
             except ValueError:
                 st.error('Enter a valid email address.')
-            except (RuntimeError,KeyError,OSError):
-                st.error('Verification temporarily unavailable.')
+            except (RuntimeError, KeyError, OSError) as exc:
+                    print(f"Subscriber verification failure type: {type(exc).__name__}", flush=True)
 
         # The code and verify button appear immediately on entering sign-in,
         # without an extra expander or hover. Revealing is optional.
