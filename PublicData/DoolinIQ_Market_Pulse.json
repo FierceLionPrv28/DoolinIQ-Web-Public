@@ -3,39 +3,179 @@
     "schemaVersion":  "1.0",
     "observations":  [
                          {
-                             "ticker":  "BLDP",
-                             "changePercent":  -0.4464,
-                             "source":  "Executive Trade Workbook v2.0 Market Data",
-                             "observedAtUtc":  "2026-12-31T18:37:07Z",
-                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                             "ticker":  "AMC",
+                             "changePercent":  -3.2172,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
                          },
                          {
-                             "ticker":  "LCID",
-                             "changePercent":  -0.9294,
-                             "source":  "Executive Trade Workbook v2.0 Market Data",
-                             "observedAtUtc":  "2026-12-31T18:37:07Z",
-                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                             "ticker":  "AMZN",
+                             "changePercent":  -1.2158,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "BB",
+                             "changePercent":  -1.4177,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "BCNWF",
+                             "changePercent":  0,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "BLDP",
+                             "changePercent":  0,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "COTY",
+                             "changePercent":  -2.6012,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "COUR",
+                             "changePercent":  2.0053,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "CXM",
+                             "changePercent":  0.1701,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "DJT",
+                             "changePercent":  6.1538,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "ESRT",
+                             "changePercent":  -1.1712,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "EVCM",
+                             "changePercent":  -11.8619,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "F",
+                             "changePercent":  -0.8447,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "FLO",
+                             "changePercent":  0.4016,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "LUMN",
+                             "changePercent":  -2.439,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "LZ",
+                             "changePercent":  1.7677,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
                          },
                          {
                              "ticker":  "NG",
-                             "changePercent":  0.2155,
-                             "source":  "Executive Trade Workbook v2.0 Market Data",
-                             "observedAtUtc":  "2026-12-31T18:37:07Z",
-                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                             "changePercent":  0.1046,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
                          },
                          {
-                             "ticker":  "NRDS",
-                             "changePercent":  -1.3496,
-                             "source":  "Executive Trade Workbook v2.0 Market Data",
-                             "observedAtUtc":  "2026-12-31T18:37:07Z",
-                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                             "ticker":  "PLAY",
+                             "changePercent":  2.5725,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
                          },
                          {
-                             "ticker":  "NU",
-                             "changePercent":  -1.171,
-                             "source":  "Executive Trade Workbook v2.0 Market Data",
-                             "observedAtUtc":  "2026-12-31T18:37:07Z",
-                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                             "ticker":  "SMR",
+                             "changePercent":  -3.3333,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "SNAP",
+                             "changePercent":  -5.9831,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "SOUN",
+                             "changePercent":  -3.7255,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "SPCX",
+                             "changePercent":  -0.2318,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "TSLA",
+                             "changePercent":  -0.2013,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "UPS",
+                             "changePercent":  -0.5417,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "WOOF",
+                             "changePercent":  -2.1277,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
+                         },
+                         {
+                             "ticker":  "ZIP",
+                             "changePercent":  -0.2606,
+                             "source":  "Executive Trade Workbook v2.0 Theme Watchlist",
+                             "observedAtUtc":  "2026-12-31T19:06:09Z",
+                             "expiresAtUtc":  "2027-01-01T19:06:09Z"
                          }
                      ]
 }
