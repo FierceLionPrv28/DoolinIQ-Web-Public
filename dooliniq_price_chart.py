@@ -16,7 +16,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-ROOT = Path(r"C:\Users\dorea\OneDrive\Singularity\ChartIntelligence")
+ROOT = Path(__file__).resolve().parent / "PublicData" / "ChartIntelligence"
 ACTIVE = ROOT / "Active"
 ARCHIVE = ROOT / "Archive"
 TIMEFRAMES = ("30D", "5D", "1D")
