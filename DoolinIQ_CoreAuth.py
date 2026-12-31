@@ -132,6 +132,18 @@ def eligible_subscription(email: str, stripe_secret_key: str) -> bool:
             f"request_id={getattr(exc, 'request_id', 'none')}",
             flush=True
         )
+        stripped_key = stripe_secret_key.strip()
+        unexpected_characters = any(
+            not (ch.isascii() and (ch.isalnum() or ch == '_'))
+            for ch in stripped_key
+        )
+        surrounding_whitespace = stripe_secret_key != stripped_key
+        print(
+            f"error_code={getattr(exc, 'code', None)}; "
+            f"unexpected_characters={unexpected_characters}; "
+            f"surrounding_whitespace={surrounding_whitespace}",
+            flush=True
+        )
         raise
     try:
         customers = stripe.Customer.list(email=email, limit=100)
