@@ -276,7 +276,7 @@ header[data-testid="stHeader"]{background:transparent!important;height:0!importa
 [data-testid="stVerticalBlock"]{gap:.32rem!important}
 /* Explicit independent spacing prevents the Streamlit columns from covering adjacent cards. */
 .dq-brand{background:linear-gradient(125deg,#102B4B,#15543F);border-radius:16px;padding:13px 15px;margin:0 0 20px!important;position:relative;isolation:isolate}
-.dq-logo{font-size:23px;font-weight:900;color:#B6F5D7}.dq-brandnote{color:#B7E9CF;font-size:13px;margin-top:3px}
+.dq-logo{font-size:23px;font-weight:900;color:#B6F5D7}.dq-brandnote{color:#B7E9CF;font-size:13px;margin-top:3px}.dq-top-ticker{position:absolute;top:14px;right:16px;font-size:clamp(10px,1.7vw,13px);font-weight:750;line-height:1.15;color:#D9FAED}
 .dq-panel{border-radius:13px;padding:11px 13px;margin:12px 0!important;border:1px solid #427C83;overflow-wrap:anywhere;clear:both}
 .dq-blue{background:#C9EBF5;border-color:#9ED6E5}.dq-blue .dq-kicker,.dq-blue .dq-headline{color:#155D47}.dq-blue .dq-body{color:#194F62}
 .dq-mint{background:#D4F2E4;border-color:#9BDBC3}.dq-mint .dq-kicker,.dq-mint .dq-headline{color:#15543F}.dq-mint .dq-body{color:#245C62}
@@ -381,7 +381,12 @@ def choose_universe(value): st.session_state.core_universe=value
 
 def choose_section(value): st.session_state.section=value
 
-st.markdown('<div class="dq-brand"><div class="dq-logo">DoolinIQ</div><div class="dq-brandnote">See what actually worked. · Research, not hype.</div></div>',unsafe_allow_html=True)
+top_options=CORE if core_email and st.session_state.core_universe=='Core 20' else FREE
+top_index_key='core_stock_index' if top_options==CORE else 'stock_index'
+top_idx=st.session_state[top_index_key]
+if not isinstance(top_idx,int) or not 0<=top_idx<len(top_options): top_idx=0
+top_ticker=top_options[top_idx]
+st.markdown(f'<div class="dq-brand"><div class="dq-logo">DoolinIQ</div><div class="dq-brandnote">See what actually worked. · Research, not hype.</div><div class="dq-top-ticker">{top_ticker}</div></div>',unsafe_allow_html=True)
 if core_email:
     free_col,core_col=st.columns(2,gap='small')
     with free_col: st.button('Free Five',key='universe_free',use_container_width=True,type='primary' if st.session_state.core_universe=='Free Five' else 'secondary',on_click=choose_universe,args=('Free Five',))
