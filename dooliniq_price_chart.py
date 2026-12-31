@@ -5,6 +5,7 @@ Requires streamlit, pandas, plotly. One Active/TICKER.json per publication.
 """
 from __future__ import annotations
 
+import html
 import json
 import math
 import re
@@ -120,9 +121,9 @@ def dooliniq_price_chart(df, title, timeframe, height=300):
         line=dict(color="#75DCC0", width=3), name="Estimated price",
         hovertemplate="Relative position: %{x:.0f}%<br>Approx. $%{y:.2f}<extra></extra>"
     ))
-    fig.update_xaxes(title_text="Screenshot position (earliest to latest, not actual time)", range=[0, 100], ticksuffix="%", dtick=20, gridcolor="#345065", title_font=dict(color="#A7DDF0"), tickfont=dict(color="#A7DDF0"))
-    fig.update_yaxes(title_text="Approx. stock price (USD)", tickprefix="$", tickformat=".2f", autorange=True, gridcolor="#345065", title_font=dict(color="#A7DDF0"), tickfont=dict(color="#A7DDF0"))
-    fig.update_layout(title=dict(text=title, font=dict(color="#A7DDF0")), paper_bgcolor="#0A1628", plot_bgcolor="#0A1628", font_color="#A7DDF0", margin=dict(l=36, r=8, t=32, b=36), height=height, showlegend=False)
+    fig.update_xaxes(title_text="Screenshot position", range=[0, 100], ticksuffix="%", dtick=20, gridcolor="#345065", title_font=dict(color="#A7DDF0", size=10), tickfont=dict(color="#A7DDF0", size=10))
+    fig.update_yaxes(title_text="Approx. price (USD)", tickprefix="$", tickformat=".2f", autorange=True, gridcolor="#345065", title_font=dict(color="#A7DDF0", size=10), tickfont=dict(color="#A7DDF0", size=10))
+    fig.update_layout(title=dict(text=title, font=dict(color="#A7DDF0", size=10)), paper_bgcolor="#0A1628", plot_bgcolor="#0A1628", font=dict(color="#A7DDF0", size=10), font_color="#A7DDF0", margin=dict(l=42, r=8, t=28, b=32), height=height, showlegend=False)
     return fig
 
 
@@ -145,7 +146,7 @@ def render_stock_charts(ticker):
         df = pd.DataFrame(chart["points"], columns=["position", "price"])
         fig = dooliniq_price_chart(df, f"{ticker} · {timeframe} trend", timeframe, height=160)
         st.plotly_chart(fig, use_container_width=True, theme=None)
-        st.write(chart["observation"])
+        st.markdown("<div class='dq-chart-note' style='color:#A7DDF0;font-size:10px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;'>" + html.escape(chart["observation"]) + "</div>", unsafe_allow_html=True)
 
     show_chart("1D")
     st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
@@ -154,4 +155,4 @@ def render_stock_charts(ticker):
         show_chart("5D")
     with right:
         show_chart("30D")
-    st.caption("X-axis positions are relative to screenshots. Exact dates and intraday times are not verified.")
+    st.markdown("<div class='dq-chart-note' style='color:#A7DDF0;font-size:10px;line-height:1.25;'>X-axis positions are relative to screenshots. Exact dates and intraday times are not verified.</div>", unsafe_allow_html=True)
