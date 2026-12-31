@@ -110,7 +110,7 @@ def current_publication(ticker):
     return record
 
 
-def dooliniq_price_chart(df, title, timeframe):
+def dooliniq_price_chart(df, title, timeframe, height=300):
     """Create a line graph from relative screenshot positions and estimated USD prices."""
     if timeframe not in TIMEFRAMES:
         raise ValueError("Unsupported timeframe")
@@ -120,9 +120,9 @@ def dooliniq_price_chart(df, title, timeframe):
         line=dict(color="#75DCC0", width=3), name="Estimated price",
         hovertemplate="Relative position: %{x:.0f}%<br>Approx. $%{y:.2f}<extra></extra>"
     ))
-    fig.update_xaxes(title_text="Screenshot position (earliest to latest, not actual time)", range=[0, 100], ticksuffix="%", dtick=20, gridcolor="#345065")
-    fig.update_yaxes(title_text="Approx. stock price (USD)", tickprefix="$", tickformat=".2f", autorange=True, gridcolor="#345065")
-    fig.update_layout(title=title, paper_bgcolor="#0A1628", plot_bgcolor="#0A1628", font_color="#B7E9E4", margin=dict(l=20, r=12, t=50, b=60), height=300, showlegend=False)
+    fig.update_xaxes(title_text="Screenshot position (earliest to latest, not actual time)", range=[0, 100], ticksuffix="%", dtick=20, gridcolor="#345065", title_font=dict(color="#A7DDF0"), tickfont=dict(color="#A7DDF0"))
+    fig.update_yaxes(title_text="Approx. stock price (USD)", tickprefix="$", tickformat=".2f", autorange=True, gridcolor="#345065", title_font=dict(color="#A7DDF0"), tickfont=dict(color="#A7DDF0"))
+    fig.update_layout(title=dict(text=title, font=dict(color="#A7DDF0")), paper_bgcolor="#0A1628", plot_bgcolor="#0A1628", font_color="#A7DDF0", margin=dict(l=36, r=8, t=32, b=36), height=height, showlegend=False)
     return fig
 
 
@@ -138,12 +138,20 @@ def render_stock_charts(ticker):
         return
     st.warning(record.get("disclaimer") or DISCLAIMER)
     st.caption(f"Historical screenshot reconstruction · Published: {record['published_at_utc']} · Expires 24 hours after publication · Source: {record['source']}")
-    for timeframe in TIMEFRAMES:
+    def show_chart(timeframe):
         chart = record["charts"].get(timeframe)
         if not chart:
-            continue
+            return
         df = pd.DataFrame(chart["points"], columns=["position", "price"])
-        fig = dooliniq_price_chart(df, f"{ticker} · {timeframe} trend", timeframe)
-        st.plotly_chart(fig, use_container_width=True)
+        fig = dooliniq_price_chart(df, f"{ticker} · {timeframe} trend", timeframe, height=160)
+        st.plotly_chart(fig, use_container_width=True, theme=None)
         st.write(chart["observation"])
+
+    show_chart("1D")
+    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
+    left, right = st.columns(2, gap="medium")
+    with left:
+        show_chart("5D")
+    with right:
+        show_chart("30D")
     st.caption("X-axis positions are relative to screenshots. Exact dates and intraday times are not verified.")
