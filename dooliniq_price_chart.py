@@ -156,3 +156,4 @@ def render_stock_charts(ticker):
     with right:
         show_chart("30D")
     st.markdown("<div class='dq-chart-note' style='color:#A7DDF0;font-size:10px;line-height:1.25;'>X-axis positions are relative to screenshots. Exact dates and intraday times are not verified.</div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:72px'></div>", unsafe_allow_html=True)
