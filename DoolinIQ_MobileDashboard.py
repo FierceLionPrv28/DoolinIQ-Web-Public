@@ -576,7 +576,7 @@ else:
                 except (RuntimeError, KeyError, OSError, stripe.error.StripeError) as exc:
                     print(type(exc).__name__, flush=True)
                     st.error('Verification temporarily unavailable.')
-        st.caption('One-time code: 10 minutes · Subscriber session: 15 minutes')
+        st.caption('One-time code: 10 minutes · Subscriber session: 120 minutes')
 
     with st.expander('🔒 Unlock Core 25 · $0.99/month or $9.99/year'):
         st.caption('Five Free Forever · Core research behind verified access')
