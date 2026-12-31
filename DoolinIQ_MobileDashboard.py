@@ -595,8 +595,8 @@ else:
             except stripe.error.StripeError:
                 st.error('Stripe TEST Checkout is unavailable.')
         if st.session_state.get('core_checkout_url'):
-            st.link_button('Continue to Stripe TEST Checkout',
+            st.link_button('Continue to Stripe Checkout',
                            st.session_state['core_checkout_url'],use_container_width=True)
-        st.caption('Local sandbox only. No live payments or production entitlements.')
+        st.caption('LIVE subscription checkout. Payment is completed on Stripe.')
         st.markdown('Support: [X direct messages](https://x.com/FierceLionPrv28)')
 st.caption('DoolinIQ · Educational research · No live prices or brokerage connection')
