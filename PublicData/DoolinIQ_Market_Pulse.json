@@ -1,0 +1,41 @@
+{
+    "updateMethod":  "workbook",
+    "schemaVersion":  "1.0",
+    "observations":  [
+                         {
+                             "ticker":  "BLDP",
+                             "changePercent":  -0.4464,
+                             "source":  "Executive Trade Workbook v2.0 Market Data",
+                             "observedAtUtc":  "2026-12-31T18:37:07Z",
+                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                         },
+                         {
+                             "ticker":  "LCID",
+                             "changePercent":  -0.9294,
+                             "source":  "Executive Trade Workbook v2.0 Market Data",
+                             "observedAtUtc":  "2026-12-31T18:37:07Z",
+                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                         },
+                         {
+                             "ticker":  "NG",
+                             "changePercent":  0.2155,
+                             "source":  "Executive Trade Workbook v2.0 Market Data",
+                             "observedAtUtc":  "2026-12-31T18:37:07Z",
+                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                         },
+                         {
+                             "ticker":  "NRDS",
+                             "changePercent":  -1.3496,
+                             "source":  "Executive Trade Workbook v2.0 Market Data",
+                             "observedAtUtc":  "2026-12-31T18:37:07Z",
+                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                         },
+                         {
+                             "ticker":  "NU",
+                             "changePercent":  -1.171,
+                             "source":  "Executive Trade Workbook v2.0 Market Data",
+                             "observedAtUtc":  "2026-12-31T18:37:07Z",
+                             "expiresAtUtc":  "2027-01-01T18:37:07Z"
+                         }
+                     ]
+}

@@ -205,6 +205,16 @@ def pulse_for(ticker):
         return dict(change=change,source=source,observed=observed,expires=expires)
     return None
 
+def ticker_change_color(ticker):
+    observation = pulse_for(ticker)
+    if not observation: return None
+    value = observation['change']
+    if value <= -5: return '#FF5A5A'
+    if value < -0.25: return '#FFE066'
+    if value <= 0.25: return '#AEE6FF'
+    if value < 5: return '#90EE90'
+    return '#0E7A36'
+
 def panel(kicker, headline, body, kind='blue'):
     st.markdown(f'<div class="dq-panel dq-{kind}"><div class="dq-kicker">{escape(str(kicker))}</div><div class="dq-headline">{escape(str(headline))}</div><div class="dq-body">{escape(str(body))}</div></div>',unsafe_allow_html=True)
 
@@ -386,7 +396,8 @@ top_index_key='core_stock_index' if top_options==CORE else 'stock_index'
 top_idx=st.session_state[top_index_key]
 if not isinstance(top_idx,int) or not 0<=top_idx<len(top_options): top_idx=0
 top_ticker=top_options[top_idx]
-st.markdown(f'<div class="dq-brand"><div class="dq-logo">DoolinIQ</div><div class="dq-brandnote">See what actually worked. · Research, not hype.</div><div class="dq-top-ticker">{top_ticker}</div></div>',unsafe_allow_html=True)
+top_ticker_color=ticker_change_color(top_ticker) or '#D9FAED'
+st.markdown(f'<div class="dq-brand"><div class="dq-logo">DoolinIQ</div><div class="dq-brandnote">See what actually worked. · Research, not hype.</div><div class="dq-top-ticker" style="color:{top_ticker_color}">{top_ticker}</div></div>',unsafe_allow_html=True)
 if core_email:
     free_col,core_col=st.columns(2,gap='small')
     with free_col: st.button('Free Five',key='universe_free',use_container_width=True,type='primary' if st.session_state.core_universe=='Free Five' else 'secondary',on_click=choose_universe,args=('Free Five',))
@@ -408,6 +419,8 @@ name=profile.get('name') or NAMES.get(ticker,ticker)
 theme=profile.get('theme') or 'Core Intelligence'
 definition=profile.get('definition') or profile.get('business') or 'Research pending'
 
+center_ticker_color=ticker_change_color(ticker) or '#B7E9E4'
+
 # Previous / position / searchable ticker picker / Next.
 # The existing position display and selected section are never reset.
 nav_left,nav_middle,nav_search,nav_right=st.columns([1,1.55,1.2,1],gap='small')
@@ -415,7 +428,7 @@ with nav_left:
     st.button('◀',key='previous_stock',on_click=navigate,args=(-1,),
               use_container_width=True,help='Previous stock')
 with nav_middle:
-    st.markdown(f'<div style="text-align:center;color:#B7E9E4;font-weight:800;'
+    st.markdown(f'<div style="text-align:center;color:{center_ticker_color};font-weight:800;'
                 f'padding:8px 0;white-space:nowrap">{idx+1} / {len(options)} · {ticker}</div>',
                 unsafe_allow_html=True)
 with nav_search:
