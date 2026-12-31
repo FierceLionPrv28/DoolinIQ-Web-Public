@@ -119,7 +119,7 @@ def verify_code(email: str, code: str) -> bool:
 def eligible_subscription(email: str, stripe_secret_key: str) -> bool:
     """Local Stripe TEST-mode check. Do not rely on email alone as identity."""
     email = _normalize_email(email)
-    if not stripe_secret_key.startswith('sk_live_'):
+    if not stripe_secret_key.startswith(('sk_live_', 'rk_live_')):
         raise RuntimeError('Stripe test credentials are not configured.')
     stripe.api_key = stripe_secret_key.strip()
     try:

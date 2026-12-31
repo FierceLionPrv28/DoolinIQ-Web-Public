@@ -263,7 +263,7 @@ def workbook_sales_panel(ticker):
 def checkout(price_id):
     try: key=os.getenv('STRIPE_SECRET_KEY','') or st.secrets.get('STRIPE_SECRET_KEY','')
     except (OSError,KeyError,FileNotFoundError): key=os.getenv('STRIPE_SECRET_KEY','')
-    if not isinstance(key,str) or not key.startswith('sk_live_') or price_id not in (CORE_MONTHLY_PRICE_ID,CORE_ANNUAL_PRICE_ID): return None
+    if not isinstance(key,str) or not key.startswith(('sk_live_', 'rk_live_')) or price_id not in (CORE_MONTHLY_PRICE_ID,CORE_ANNUAL_PRICE_ID): return None
     stripe.api_key=key
     session=stripe.checkout.Session.create(mode='subscription',line_items=[{'price':price_id,'quantity':1}],success_url='https://dooliniq.com/?checkout=success',cancel_url='https://dooliniq.com/?checkout=cancel')
     return session.url
