@@ -406,10 +406,10 @@ top_ticker_color=ticker_change_color(top_ticker) or '#D9FAED'
 top_observation=pulse_for(top_ticker)
 top_ticker_move='' if not top_observation else f'<div class="dq-top-move" style="color:{top_ticker_color}">{top_observation["change"]:.2f}%</div>'
 st.markdown(f'<div class="dq-brand"><div class="dq-brand-top"><div><div class="dq-logo">DoolinIQ</div><div class="dq-brandnote">See what actually worked. · Research, not hype.</div></div><div class="dq-top-right"><div class="dq-top-ticker" style="color:{top_ticker_color}">{top_ticker}</div>{top_ticker_move}</div></div><div class="dq-legend"><span style="color:#B7E9CF">Color key</span><span style="color:#FF5A5A">&#8595; 5%</span><span style="color:#FFE066">&#8595; 0.25%</span><span style="color:#AEE6FF">=</span><span style="color:#90EE90">&#8593; 0.25%</span><span style="color:#0E7A36">&#8593; 5%</span></div></div>',unsafe_allow_html=True)
-if top_ticker in FREE:
+if top_ticker in ALL:
     if top_observation:
         pulse_change=top_observation['change'];pulse_move='Up' if pulse_change>0 else 'Down' if pulse_change<0 else 'Unchanged'
-        pulse_text=f"Market Pulse · {top_ticker}: {pulse_move} {abs(pulse_change):.2f}% · {top_observation['source']} · {top_observation['observed']}"
+        pulse_text=f"Market Pulse · {top_ticker}: {pulse_move} {abs(pulse_change):.2f}%"
     else:
         pulse_text='Market Pulse · No current approved observation; not live pricing.'
     st.markdown(f'<div class="dq-pulsebar">{escape(pulse_text)}</div>',unsafe_allow_html=True)
@@ -475,14 +475,18 @@ with nav_right:
 # Separate navigation, ticker panel, win metrics and tabs with real vertical spacing.
 panel(f'{ticker} · {theme}',name,definition,'navy')
 if ticker=='BCNWF': st.caption('BCNWF: high-risk OTC security; exempt only from the cycle minimum.')
-if ticker in FREE:
-    record=records[ticker]
+record=records.get(ticker) if ticker in FREE else None
+if ticker not in FREE and isinstance(private_profile, dict):
+    history=private_profile.get('history')
+    if isinstance(history, dict) and history.get('historicalVerified') is True:
+        record=history
+if isinstance(record, dict):
     wins,cycles,losses=(record.get(k) for k in ('wins','completedCycles','losses'))
     valid=all(isinstance(v,int) and not isinstance(v,bool) and v>=0 for v in (wins,cycles,losses)) and wins+losses==cycles
     win_value=wins if valid else 'N/A'
     cycle_value=f'{wins}/{cycles}' if valid else 'N/A'
     st.markdown(f'<div class="dq-winrow"><div class="dq-win"><span>{escape(str(win_value))}</span> Historical wins</div><div class="dq-win"><span>{escape(str(cycle_value))}</span> Wins / cycles</div></div>',unsafe_allow_html=True)
-st.markdown('<div style="height:9px"></div>',unsafe_allow_html=True)
+st.markdown('<div style="height:16px"></div>',unsafe_allow_html=True)
 SECTIONS=('Overview','Research','Portfolio','History','Risks','Charts')
 section_columns=st.columns(6,gap='small')
 for section_name,section_column in zip(SECTIONS,section_columns):
@@ -491,9 +495,16 @@ for section_name,section_column in zip(SECTIONS,section_columns):
 section=st.session_state.section
 
 if section=='Overview':
-    panel('THE FIVE-SECOND TAKE','What matters',definition,'blue')
     rationale=profile.get('rationale') or ('Additional editorial research is not installed.')
-    st.caption(rationale)
+    take_text=rationale
+    if isinstance(record, dict):
+        take_wins,take_cycles,take_losses=(record.get(k) for k in ('wins','completedCycles','losses'))
+        take_valid=all(isinstance(v,int) and not isinstance(v,bool) and v>=0 for v in (take_wins,take_cycles,take_losses)) and take_wins+take_losses==take_cycles
+        if take_valid:
+            take_text=f'{take_wins} wins of {take_cycles} completed cycles.'
+    panel('THE FIVE-SECOND TAKE','What matters',take_text,'blue')
+    if take_text!=rationale:
+        st.caption(rationale)
     watch=profile.get('watch')
     if isinstance(watch,list) and watch:
         with st.expander('Three things worth watching'): watch_cards(watch[:3])
