@@ -533,8 +533,8 @@ elif section=='Research':
             for question in QUESTIONS: st.markdown(f'- {question}')
             st.caption('Answers and detailed analysis are reserved for verified Core access.')
 elif section=='Portfolio':
-    balance_note='\n\n$8.97 is a fictional demonstration balance.' if ticker in FREE else ''
-    panel('WATCH MINE · MAKE YOUR OWN DECISIONS','Learn the research process','Compare business developments, historical cycles and risks. No connected brokerage, orders or real portfolio balances.'+balance_note,'blue')
+    balance_note=''
+    panel('WATCH MINE · MAKE YOUR OWN DECISIONS','Start with only $5 or less and build your portfolio.','NFA · Not financial advice'+'\n'+'DYOR · Do your own research'+balance_note,'blue')
     if private_profile:
         with st.expander('Investment considerations'): show_field(profile,'Investment considerations','investmentConsiderations','portfolioLesson')
 elif section=='History':
