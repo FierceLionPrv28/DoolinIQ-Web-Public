@@ -535,6 +535,7 @@ elif section=='Research':
 elif section=='Portfolio':
     balance_note=''
     panel('WATCH MINE · MAKE YOUR OWN DECISIONS','Start with only $5 or less and build your portfolio.','NFA · Not financial advice'+'\n'+'DYOR · Do your own research'+balance_note,'blue')
+    st.markdown('<div style="height:10px;display:block"></div>',unsafe_allow_html=True)
     if private_profile:
         with st.expander('Investment considerations'): show_field(profile,'Investment considerations','investmentConsiderations','portfolioLesson')
 elif section=='History':
