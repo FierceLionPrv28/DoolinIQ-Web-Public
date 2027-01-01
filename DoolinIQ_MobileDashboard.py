@@ -502,7 +502,7 @@ if section=='Overview':
         take_valid=all(isinstance(v,int) and not isinstance(v,bool) and v>=0 for v in (take_wins,take_cycles,take_losses)) and take_wins+take_losses==take_cycles
         if take_valid:
             take_text=f'{take_wins} wins of {take_cycles} completed cycles.'
-    panel('THE FIVE-SECOND TAKE','What matters',take_text,'blue')
+    st.markdown(f'<div class="dq-panel dq-blue"><div class="dq-headline">What matters is did you make money?</div><div class="dq-body" style="text-align:center;font-weight:750;color:#194F62">{escape(str(take_text))}</div></div>',unsafe_allow_html=True)
     if take_text!=rationale:
         st.caption(rationale)
     watch=profile.get('watch')
