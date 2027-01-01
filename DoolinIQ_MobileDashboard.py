@@ -301,7 +301,7 @@ header[data-testid="stHeader"]{background:transparent!important;height:0!importa
 .stButton button[kind="primary"],.stButton button[data-testid="stBaseButton-primary"]{background:#176C56!important;border:1px solid #83E5C6!important}
 .stButton button[kind="secondary"],.stButton button[data-testid="stBaseButton-secondary"]{background:#19465A!important;border:1px solid #3B7787!important}
 .stButton button:focus-visible{outline:2px solid #A9F0D1!important;outline-offset:2px!important}
-[data-testid="stMetric"]{background:#164E40;border-radius:12px;padding:9px 12px;min-width:0!important}
+[data-testid="stMetric"]{background:#164E40;border-radius:12px;padding:9px 12px;min-width:0!important}.dq-winrow{display:flex;gap:8px}.dq-win{flex:1;background:#164E40;border-radius:8px;padding:4px 8px;color:#A7DDF0;font-size:12px;line-height:1.2;white-space:nowrap}.dq-win span{color:#B4EFD3;font-size:14px;font-weight:800;margin-right:6px}.dq-pulsebar{background:#C9EBF5;border:1px solid #9ED6E5;border-radius:8px;color:#194F62;font-size:12px;line-height:1.25;padding:5px 10px;margin-top:8px}
 [data-testid="stMetricValue"]{font-size:24px!important;color:#B4EFD3!important}[data-testid="stMetricLabel"]{font-size:11px!important;color:#A7DDF0!important}
 .dq-history-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0 8px}
 .dq-history-card{background:#164E40;border-radius:10px;padding:7px 9px;min-width:0;min-height:52px}
@@ -400,6 +400,13 @@ top_ticker_color=ticker_change_color(top_ticker) or '#D9FAED'
 top_observation=pulse_for(top_ticker)
 top_ticker_move='' if not top_observation else f'<div class="dq-top-move" style="color:{top_ticker_color}">{top_observation["change"]:.2f}%</div>'
 st.markdown(f'<div class="dq-brand"><div class="dq-brand-top"><div><div class="dq-logo">DoolinIQ</div><div class="dq-brandnote">See what actually worked. · Research, not hype.</div></div><div class="dq-top-right"><div class="dq-top-ticker" style="color:{top_ticker_color}">{top_ticker}</div>{top_ticker_move}</div></div><div class="dq-legend"><span style="color:#B7E9CF">Color key</span><span style="color:#FF5A5A">&#8595; 5%</span><span style="color:#FFE066">&#8595; 0.25%</span><span style="color:#AEE6FF">=</span><span style="color:#90EE90">&#8593; 0.25%</span><span style="color:#0E7A36">&#8593; 5%</span></div></div>',unsafe_allow_html=True)
+if top_ticker in FREE:
+    if top_observation:
+        pulse_change=top_observation['change'];pulse_move='Up' if pulse_change>0 else 'Down' if pulse_change<0 else 'Unchanged'
+        pulse_text=f"Market Pulse · {top_ticker}: {pulse_move} {abs(pulse_change):.2f}% · {top_observation['source']} · {top_observation['observed']}"
+    else:
+        pulse_text='Market Pulse · No current approved observation; not live pricing.'
+    st.markdown(f'<div class="dq-pulsebar">{escape(pulse_text)}</div>',unsafe_allow_html=True)
 if core_email:
     free_col,core_col=st.columns(2,gap='small')
     with free_col: st.button('Free Five',key='universe_free',use_container_width=True,type='primary' if st.session_state.core_universe=='Free Five' else 'secondary',on_click=choose_universe,args=('Free Five',))
@@ -467,9 +474,9 @@ if ticker in FREE:
     record=records[ticker]
     wins,cycles,losses=(record.get(k) for k in ('wins','completedCycles','losses'))
     valid=all(isinstance(v,int) and not isinstance(v,bool) and v>=0 for v in (wins,cycles,losses)) and wins+losses==cycles
-    c1,c2=st.columns(2,gap='small')
-    c1.metric('Historical wins',wins if valid else 'N/A')
-    c2.metric('Wins / cycles',f'{wins}/{cycles}' if valid else 'N/A')
+    win_value=wins if valid else 'N/A'
+    cycle_value=f'{wins}/{cycles}' if valid else 'N/A'
+    st.markdown(f'<div class="dq-winrow"><div class="dq-win"><span>{escape(str(win_value))}</span> Historical wins</div><div class="dq-win"><span>{escape(str(cycle_value))}</span> Wins / cycles</div></div>',unsafe_allow_html=True)
 st.markdown('<div style="height:9px"></div>',unsafe_allow_html=True)
 SECTIONS=('Overview','Research','Portfolio','History','Risks','Charts')
 section_columns=st.columns(6,gap='small')
@@ -488,12 +495,6 @@ if section=='Overview':
     if private_profile:
         direction=private_profile.get('direction')
         if isinstance(direction,str) and direction.strip(): st.caption('CORE WATCH · '+direction)
-    if ticker in FREE:
-        observation=pulse_for(ticker)
-        if observation:
-            change=observation['change'];move='Up' if change>0 else 'Down' if change<0 else 'Unchanged'
-            st.caption(f"Market Pulse · {ticker}: {move} {abs(change):.2f}% · {observation['source']} · {observation['observed']}")
-        else: st.caption('Market Pulse · No current approved observation; not live pricing.')
 elif section=='Research':
     if public_profile:
         with st.expander('Go deeper · Free research',expanded=False):
