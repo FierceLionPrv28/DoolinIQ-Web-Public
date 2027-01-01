@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 import streamlit as st
+import streamlit.components.v1 as components
 import stripe
 import DoolinIQ_CoreAuth as core_auth
 
@@ -301,7 +302,7 @@ header[data-testid="stHeader"]{background:transparent!important;height:0!importa
 .stButton button[kind="primary"],.stButton button[data-testid="stBaseButton-primary"]{background:#176C56!important;border:1px solid #83E5C6!important}
 .stButton button[kind="secondary"],.stButton button[data-testid="stBaseButton-secondary"]{background:#19465A!important;border:1px solid #3B7787!important}
 .stButton button:focus-visible{outline:2px solid #A9F0D1!important;outline-offset:2px!important}
-[data-testid="stMetric"]{background:#164E40;border-radius:12px;padding:9px 12px;min-width:0!important}.dq-winrow{display:flex;gap:8px}.dq-win{flex:1;background:#164E40;border-radius:8px;padding:4px 8px;color:#A7DDF0;font-size:12px;line-height:1.2;white-space:nowrap}.dq-win span{color:#B4EFD3;font-size:14px;font-weight:800;margin-right:6px}.dq-pulsebar{background:#C9EBF5;border:1px solid #9ED6E5;border-radius:8px;color:#194F62;font-size:12px;line-height:1.25;padding:5px 10px;margin-top:8px}
+[data-testid="stMetric"]{background:#164E40;border-radius:12px;padding:9px 12px;min-width:0!important}.dq-winrow{display:flex;gap:8px}.dq-win{flex:1;background:#164E40;border-radius:8px;padding:4px 8px;color:#A7DDF0;font-size:12px;line-height:1.2;white-space:nowrap}.dq-win span{color:#B4EFD3;font-size:14px;font-weight:800;margin-right:6px}.dq-pulsebar{background:#C9EBF5;border:1px solid #9ED6E5;border-radius:8px;color:#194F62;font-size:12px;line-height:1.25;padding:5px 10px;margin-top:8px;margin-bottom:12px}
 [data-testid="stMetricValue"]{font-size:24px!important;color:#B4EFD3!important}[data-testid="stMetricLabel"]{font-size:11px!important;color:#A7DDF0!important}
 .dq-history-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0 8px}
 .dq-history-card{background:#164E40;border-radius:10px;padding:7px 9px;min-width:0;min-height:52px}
@@ -391,6 +392,11 @@ def choose_universe(value): st.session_state.core_universe=value
 
 def choose_section(value): st.session_state.section=value
 
+rotation_slot=int(datetime.now(timezone.utc).timestamp()//300)
+if st.session_state.get('free_rotation_slot')!=rotation_slot:
+    st.session_state.free_rotation_slot=rotation_slot
+    if not (core_email and st.session_state.core_universe=='Core 20'):
+        st.session_state.stock_index=rotation_slot%len(FREE)
 top_options=CORE if core_email and st.session_state.core_universe=='Core 20' else FREE
 top_index_key='core_stock_index' if top_options==CORE else 'stock_index'
 top_idx=st.session_state[top_index_key]
@@ -438,7 +444,7 @@ with nav_left:
               use_container_width=True,help='Previous stock')
 with nav_middle:
     st.markdown(f'<div style="text-align:center;color:{center_ticker_color};font-weight:800;'
-                f'padding:8px 0;white-space:nowrap">{idx+1} / {len(options)} · {ticker}</div>',
+                f'padding:4px 0;white-space:nowrap">{ticker}</div>',
                 unsafe_allow_html=True)
 with nav_search:
     with st.popover('🔎 Search',use_container_width=True):
@@ -467,7 +473,6 @@ with nav_right:
     st.button('▶',key='next_stock',on_click=navigate,args=(1,),
               use_container_width=True,help='Next stock')
 # Separate navigation, ticker panel, win metrics and tabs with real vertical spacing.
-st.markdown('<div style="height:8px"></div>',unsafe_allow_html=True)
 panel(f'{ticker} · {theme}',name,definition,'navy')
 if ticker=='BCNWF': st.caption('BCNWF: high-risk OTC security; exempt only from the cycle minimum.')
 if ticker in FREE:
@@ -621,3 +626,7 @@ else:
         st.caption('LIVE subscription checkout. Payment is completed on Stripe.')
         st.markdown('Support: [X direct messages](https://x.com/FierceLionPrv28)')
 st.caption('DoolinIQ · Educational research · No live prices or brokerage connection')
+components.html("""<script>
+const wait = 300000 - (Date.now() % 300000) + 800;
+setTimeout(function(){ window.parent.location.reload(); }, wait);
+</script>""", height=0)
